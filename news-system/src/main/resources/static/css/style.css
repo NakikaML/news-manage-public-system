@@ -2895,3 +2895,371 @@ mark {
         font-size: 80px;
     }
 }
+
+/* ---------- 账号中心 ---------- */
+.account-hero {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 34px 36px;
+    margin-bottom: 24px;
+    background: linear-gradient(115deg, rgba(20, 39, 52, .98), rgba(29, 57, 73, .94) 58%, rgba(108, 42, 30, .92));
+    color: #fff;
+    box-shadow: var(--shadow);
+}
+
+.account-hero-copy .section-kicker {
+    color: var(--gold-soft);
+}
+
+.account-hero-copy h1 {
+    margin: 0 0 10px;
+    color: #fff;
+    font-size: 36px;
+}
+
+.account-hero-copy p {
+    max-width: 640px;
+    margin: 0;
+    color: rgba(255, 255, 255, .62);
+    font-size: 13px;
+}
+
+.account-hero-btn {
+    flex: none;
+    border-color: rgba(255, 255, 255, .4);
+    color: #fff;
+}
+
+.account-hero-btn:hover {
+    border-color: #fff;
+    background: #fff;
+    color: var(--ink);
+}
+
+.account-grid {
+    display: grid;
+    grid-template-columns: 300px minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+}
+
+.account-main {
+    display: grid;
+    gap: 24px;
+    min-width: 0;
+}
+
+.account-card {
+    padding: 28px 30px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    box-shadow: 0 16px 46px rgba(23, 33, 43, .04);
+}
+
+.account-card .section-heading {
+    margin-bottom: 18px;
+}
+
+.account-profile {
+    text-align: center;
+}
+
+.account-profile .section-heading {
+    text-align: left;
+}
+
+.account-avatar {
+    display: grid;
+    place-items: center;
+    width: 72px;
+    height: 72px;
+    margin: 8px auto 14px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--brand), var(--brand-dark));
+    color: #fff;
+    font-family: var(--serif);
+    font-size: 30px;
+    box-shadow: 0 10px 24px rgba(198, 67, 45, .25);
+}
+
+.account-profile-info h3 {
+    margin: 0 0 4px;
+    font-size: 22px;
+}
+
+.account-username {
+    margin: 0 0 10px;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.role-pill {
+    display: inline-block;
+    padding: 3px 12px;
+    border-radius: 999px;
+    background: rgba(184, 138, 74, .16);
+    color: var(--gold);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.account-profile-tip {
+    margin: 16px 0 18px;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.8;
+    text-align: left;
+}
+
+.account-profile-links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+}
+
+.account-profile-links .btn {
+    min-height: 34px;
+    padding: 6px 12px;
+    font-size: 12px;
+}
+
+.social-accounts {
+    display: grid;
+    gap: 12px;
+}
+
+.social-account-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px;
+    border: 1px solid var(--line);
+    background: var(--card-soft);
+    transition: border-color .2s ease, box-shadow .2s ease;
+}
+
+.social-account-row:hover {
+    border-color: var(--line-strong);
+    box-shadow: 0 8px 22px rgba(23, 33, 43, .05);
+}
+
+.social-account-icon,
+.account-bind-icon {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    background: var(--ink);
+    color: #fff;
+    font-weight: 700;
+    font-size: 17px;
+}
+
+.social-account-icon {
+    background: linear-gradient(135deg, #2a4457, #17212b);
+}
+
+.social-account-body {
+    flex: 1;
+    min-width: 0;
+}
+
+.social-account-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.social-account-title strong {
+    font-size: 15px;
+    color: var(--ink);
+}
+
+.provider-tag {
+    padding: 1px 8px;
+    border: 1px solid var(--line-strong);
+    border-radius: 2px;
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.social-account-name {
+    margin: 2px 0 0;
+    color: var(--text);
+    font-size: 13px;
+}
+
+.social-account-id {
+    margin: 0;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.social-account-action {
+    margin: 0;
+    flex: none;
+}
+
+.btn-sm {
+    min-height: 34px;
+    padding: 6px 14px;
+    font-size: 12px;
+}
+
+.btn-danger-outline {
+    border-color: rgba(179, 58, 43, .5);
+    color: var(--danger);
+    background: transparent;
+}
+
+.btn-danger-outline:hover {
+    border-color: var(--danger);
+    background: var(--danger);
+    color: #fff;
+}
+
+.account-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 34px 20px;
+    border: 1px dashed var(--line-strong);
+    color: var(--muted);
+    text-align: center;
+}
+
+.account-empty-mark {
+    font-size: 32px;
+    line-height: 1;
+    color: var(--gold);
+    margin-bottom: 10px;
+}
+
+.account-empty p {
+    margin: 0 0 4px;
+    color: var(--ink);
+    font-size: 15px;
+}
+
+.account-empty-tip {
+    font-size: 12px;
+}
+
+.account-hint {
+    margin: 0 0 16px;
+    padding: 12px 14px;
+    background: var(--card-soft);
+    border-left: 3px solid var(--gold);
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+.account-bind-list {
+    display: grid;
+    gap: 10px;
+}
+
+.account-bind-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 16px;
+    border: 1px solid var(--line);
+    background: var(--card-soft);
+    transition: border-color .2s ease, transform .2s ease, box-shadow .2s ease;
+}
+
+.account-bind-item.is-primary:hover {
+    border-color: var(--brand);
+    transform: translateY(-1px);
+    box-shadow: 0 10px 24px rgba(198, 67, 45, .12);
+}
+
+.account-bind-item.is-disabled {
+    opacity: .62;
+    cursor: not-allowed;
+}
+
+.account-bind-text {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+    line-height: 1.45;
+}
+
+.account-bind-text strong {
+    color: var(--ink);
+    font-size: 14px;
+}
+
+.account-bind-text small {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.account-bind-icon.is-wechat {
+    background: linear-gradient(135deg, #2aae67, #1f8a52);
+}
+
+.account-bind-icon.is-qq {
+    background: linear-gradient(135deg, #2b8fe6, #1d6fb8);
+}
+
+.account-bind-arrow {
+    color: var(--brand);
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.account-bind-badge {
+    flex: none;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: rgba(23, 33, 43, .08);
+    color: var(--muted);
+    font-size: 11px;
+}
+
+@media (max-width: 920px) {
+    .account-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .account-profile {
+        text-align: center;
+    }
+}
+
+@media (max-width: 720px) {
+    .account-hero {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 26px 22px;
+    }
+
+    .account-card {
+        padding: 22px 18px;
+    }
+
+    .social-account-row {
+        align-items: flex-start;
+        flex-wrap: wrap;
+    }
+
+    .social-account-action {
+        width: 100%;
+    }
+
+    .social-account-action .btn {
+        width: 100%;
+    }
+}
+

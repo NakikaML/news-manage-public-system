@@ -2,60 +2,125 @@
 <html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments :: head('账号中心')}"></head>
 <body>
-<div th:replace="~{fragments :: nav}"></div>
+<header th:replace="~{fragments :: siteHeader}"></header>
 
-<main class="container narrow">
-    <div class="page-head">
-        <h1>账号中心 · 第三方账号绑定</h1>
-        <a class="btn" th:href="@{/}">返回首页</a>
-    </div>
+<main class="page-main">
+    <div class="wrap">
+        <div th:replace="~{fragments :: flash}"></div>
 
-    <div class="alert alert-success" th:if="${success}" th:text="${success}">成功</div>
-    <div class="alert alert-error" th:if="${error}" th:text="${error}">错误</div>
+        <section class="account-hero">
+            <div class="account-hero-copy">
+                <span class="section-kicker">ACCOUNT CENTER</span>
+                <h1>账号中心</h1>
+                <p>管理你的账户信息与第三方账号绑定，一个第三方账号即可快捷登录潮闻。</p>
+            </div>
+            <a class="btn account-hero-btn" th:href="@{/}">返回首页</a>
+        </section>
 
-    <section class="section">
-        <div class="section-head">
-            <h2>已绑定的第三方账号</h2>
-        </div>
+        <div class="account-grid">
+            <section class="account-card account-profile">
+                <div class="section-heading">
+                    <div>
+                        <span class="section-kicker">PROFILE</span>
+                        <h2>账户信息</h2>
+                    </div>
+                </div>
+                <div class="account-avatar" aria-hidden="true"
+                     th:text="${session.currentUser != null ? #strings.substring(session.currentUser.displayName, 0, 1) : '读'}">读</div>
+                <div class="account-profile-info">
+                    <h3 th:text="${session.currentUser != null ? session.currentUser.displayName : '未登录'}">读者</h3>
+                    <p class="account-username"
+                       th:text="'@' + ${session.currentUser != null ? session.currentUser.username : 'unknown'}">@user</p>
+                    <span class="role-pill" th:text="${session.currentUser != null ? session.currentUser.roleLabel : ''}">读者</span>
+                </div>
+                <p class="account-profile-tip">登录后可以在已发布新闻下参与评论，也可以在这里绑定第三方账号，实现一键登录。</p>
+                <div class="account-profile-links">
+                    <a th:if="${session.currentUser != null and session.currentUser.admin}" class="btn btn-ghost" th:href="@{/admin}">管理后台</a>
+                    <a th:if="${session.currentUser != null and session.currentUser.editor}" class="btn btn-ghost" th:href="@{/editor/news}">采编工作台</a>
+                    <a class="btn btn-ghost" th:href="@{/news/list}">浏览新闻</a>
+                </div>
+            </section>
 
-        <table class="table" th:if="${!#lists.isEmpty(socialAccounts)}">
-            <thead>
-            <tr>
-                <th style="width:70px">编号</th>
-                <th>第三方平台</th>
-                <th>平台账号</th>
-                <th>第三方用户 ID</th>
-                <th style="width:110px">操作</th>
-            </tr>
-            </thead>
-            <tbody>
-            <tr th:each="acc : ${socialAccounts}">
-                <td th:text="${acc.id}">1</td>
-                <td th:text="${acc.provider}">demo</td>
-                <td th:text="${acc.providerUsername}">昵称</td>
-                <td th:text="${acc.providerUserId}">openid</td>
-                <td>
-                    <form th:action="@{/account/unbind/{id}(id=${acc.id})}" method="post" style="display:inline">
-                        <button type="submit" class="btn btn-sm">解绑</button>
-                    </form>
-                </td>
-            </tr>
-            </tbody>
-        </table>
-        <p class="empty" th:if="${#lists.isEmpty(socialAccounts)}">暂未绑定任何第三方账号。</p>
+            <div class="account-main">
+                <section class="account-card">
+                    <div class="section-heading">
+                        <div>
+                            <span class="section-kicker">BINDING</span>
+                            <h2>已绑定的第三方账号</h2>
+                        </div>
+                        <span class="section-note" th:if="${!#lists.isEmpty(socialAccounts)}"
+                              th:text="'共 ' + ${#lists.size(socialAccounts)} + ' 个'">共 0 个</span>
+                    </div>
 
-        <div class="binding-actions">
-            <h3>绑定新的第三方账号</h3>
-            <p class="hint">绑定后即可使用该第三方账号直接登录本系统；如果该第三方账号尚未绑定系统用户，登录时会自动创建一个新的系统用户。</p>
-            <div class="social-login">
-                <a class="btn btn-primary" th:href="@{/oauth2/bind/{id}(id=${registrationId})}">绑定第三方账号（演示）</a>
-                <a class="btn social-btn disabled" href="javascript:;" title="接入真实平台后启用">绑定微信账号（待接入）</a>
-                <a class="btn social-btn disabled" href="javascript:;" title="接入真实平台后启用">绑定 QQ 账号（待接入）</a>
+                    <div class="social-accounts" th:if="${!#lists.isEmpty(socialAccounts)}">
+                        <div class="social-account-row" th:each="acc : ${socialAccounts}">
+                            <div class="social-account-icon" aria-hidden="true">
+                                <span th:if="${acc.provider == 'demo'}">D</span>
+                                <span th:if="${acc.provider == 'wechat'}">微</span>
+                                <span th:if="${acc.provider == 'qq'}">Q</span>
+                                <span th:if="${acc.provider != 'demo' and acc.provider != 'wechat' and acc.provider != 'qq'}"
+                                      th:text="${#strings.toUpperCase(#strings.substring(acc.provider, 0, 1))}">P</span>
+                            </div>
+                            <div class="social-account-body">
+                                <div class="social-account-title">
+                                    <strong th:text="${acc.provider == 'demo' ? '第三方账号（演示）' : (acc.provider == 'wechat' ? '微信' : (acc.provider == 'qq' ? 'QQ' : acc.provider))}">第三方账号</strong>
+                                    <span class="provider-tag" th:text="${acc.provider}">demo</span>
+                                </div>
+                                <p class="social-account-name" th:text="${acc.providerUsername != null ? acc.providerUsername : '未设置昵称'}">第三方演示用户</p>
+                                <p class="social-account-id" th:text="'用户标识：' + ${acc.providerUserId}">demo-user-1001</p>
+                            </div>
+                            <form class="social-account-action" th:action="@{/account/unbind/{id}(id=${acc.id})}" method="post">
+                                <button type="submit" class="btn btn-sm btn-danger-outline">解绑</button>
+                            </form>
+                        </div>
+                    </div>
+                    <div class="account-empty" th:if="${#lists.isEmpty(socialAccounts)}">
+                        <span class="account-empty-mark">◇</span>
+                        <p>暂未绑定任何第三方账号</p>
+                        <span class="account-empty-tip">绑定第三方账号后，可以使用它直接登录本系统。</span>
+                    </div>
+                </section>
+
+                <section class="account-card">
+                    <div class="section-heading">
+                        <div>
+                            <span class="section-kicker">CONNECT</span>
+                            <h2>绑定新的第三方账号</h2>
+                        </div>
+                    </div>
+                    <p class="account-hint">绑定后即可使用该第三方账号直接登录本系统；如果该第三方账号尚未绑定系统用户，登录时会自动创建一个新的系统用户。</p>
+                    <div class="account-bind-list">
+                        <a class="account-bind-item is-primary" th:href="@{/oauth2/bind/{id}(id=${registrationId})}">
+                            <span class="account-bind-icon">D</span>
+                            <span class="account-bind-text">
+                                <strong>第三方账号（演示）</strong>
+                                <small>点击前往授权并绑定</small>
+                            </span>
+                            <span class="account-bind-arrow">→</span>
+                        </a>
+                        <span class="account-bind-item is-disabled" title="接入真实平台后启用">
+                            <span class="account-bind-icon is-wechat">微</span>
+                            <span class="account-bind-text">
+                                <strong>微信账号</strong>
+                                <small>待接入真实微信 OAuth2 平台</small>
+                            </span>
+                            <span class="account-bind-badge">待接入</span>
+                        </span>
+                        <span class="account-bind-item is-disabled" title="接入真实平台后启用">
+                            <span class="account-bind-icon is-qq">Q</span>
+                            <span class="account-bind-text">
+                                <strong>QQ 账号</strong>
+                                <small>待接入真实 QQ 互联平台</small>
+                            </span>
+                            <span class="account-bind-badge">待接入</span>
+                        </span>
+                    </div>
+                </section>
             </div>
         </div>
-    </section>
+    </div>
 </main>
 
-<div th:replace="~{fragments :: footer}"></div>
+<footer th:replace="~{fragments :: siteFooter}"></footer>
 </body>
 </html>
