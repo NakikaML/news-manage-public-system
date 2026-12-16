@@ -42,6 +42,12 @@
             <artifactId>spring-boot-starter-validation</artifactId>
         </dependency>
 
+        <!-- 安全：账号密码登录、密码加密（后续可扩展第三方登录） -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-security</artifactId>
+        </dependency>
+
         <!-- 数据访问：JDBC + MyBatis -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

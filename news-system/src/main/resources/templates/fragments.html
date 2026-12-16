@@ -15,6 +15,18 @@
             <a th:href="@{/}">首页</a>
             <a th:href="@{/news/list}">新闻列表</a>
             <a th:href="@{/news/add}" class="btn-nav">新增新闻</a>
+            <span th:with="u=${session != null ? session.SPRING_SECURITY_CONTEXT : null}">
+                <span th:if="${u}">
+                    <span class="nav-user" th:text="'你好，' + ${u.authentication.name}">你好</span>
+                    <form th:action="@{/logout}" method="post" class="logout-form">
+                        <button type="submit" class="link-btn">退出</button>
+                    </form>
+                </span>
+                <span th:unless="${u}">
+                    <a th:href="@{/login}">登录</a>
+                    <a th:href="@{/register}">注册</a>
+                </span>
+            </span>
         </nav>
     </div>
 </header>

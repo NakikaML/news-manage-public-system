@@ -12,3 +12,10 @@ MERGE INTO news (id, title, category, author, summary, content, status, top, cre
  '学校将在本学期新增人工智能相关课程，供学生选修。',
  '为适应科技发展与学生培养需求，学校将在本学期新增人工智能相关课程，内容涵盖机器学习基础、自然语言处理等，供本科生与研究生选修。',
  'PUBLISHED', FALSE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
+
+-- 初始化演示账号（密码为 BCrypt 哈希）
+-- admin / admin123（管理员），editor / editor123（编辑），user / user123（普通用户）
+MERGE INTO sys_user (id, username, password, nickname, role, enabled) KEY(id) VALUES
+(1, 'admin', '$2a$10$Eu6XexNDdUTy1glj8MTxo.16L97jqC5e06/KNiulcvTU5ne5wEgE.', '系统管理员', 'ADMIN', 1),
+(2, 'editor', '$2a$10$Ah8SvjpYGb.kjwx.LlajzeI1ithfFKnTU7uKb9QusY6lZVJ4ArYJ6', '新闻编辑', 'EDITOR', 1),
+(3, 'user', '$2a$10$eN7rmSy1jAxi1kUklCOjDuBbzYpmsnF2ZaUuMvTUrCU/yH7X5RI5m', '普通用户', 'USER', 1);
