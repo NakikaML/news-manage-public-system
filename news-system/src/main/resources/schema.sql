@@ -21,3 +21,14 @@ CREATE TABLE IF NOT EXISTS sys_user (
     role VARCHAR(20) NOT NULL DEFAULT 'USER',
     enabled INT NOT NULL DEFAULT 1
 );
+
+-- 第三方账号绑定表
+CREATE TABLE IF NOT EXISTS social_account (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    user_id BIGINT NOT NULL,
+    provider VARCHAR(30) NOT NULL,
+    provider_user_id VARCHAR(100) NOT NULL,
+    provider_username VARCHAR(100),
+    provider_avatar VARCHAR(500),
+    UNIQUE(provider, provider_user_id)
+);

@@ -25,6 +25,7 @@ public class AuthController {
     public String login(@RequestParam(required = false) String error,
                         @RequestParam(required = false) String logout,
                         @RequestParam(required = false) String registered,
+                        @RequestParam(required = false) String oauth2error,
                         Model model) {
         if (error != null) {
             model.addAttribute("error", "用户名或密码错误，请重试");
@@ -34,6 +35,9 @@ public class AuthController {
         }
         if (registered != null) {
             model.addAttribute("message", "注册成功，请使用新账号登录");
+        }
+        if (oauth2error != null) {
+            model.addAttribute("error", "第三方账号登录失败，请重试");
         }
         return "login";
     }
