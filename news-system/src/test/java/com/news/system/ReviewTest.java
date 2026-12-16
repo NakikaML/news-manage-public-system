@@ -13,6 +13,9 @@ import org.springframework.security.core.context.SecurityContextHolder;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/**
+ * @author Bestchickenman
+ */
 @SpringBootTest
 class ReviewTest {
     @Autowired NewsService news;

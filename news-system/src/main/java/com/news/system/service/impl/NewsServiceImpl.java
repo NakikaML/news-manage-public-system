@@ -13,6 +13,7 @@ import java.util.List;
 
 /**
  * 新闻业务实现
+ * @author Bestchickenman
  */
 @Service
 public class NewsServiceImpl implements NewsService {

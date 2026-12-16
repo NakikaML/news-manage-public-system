@@ -16,6 +16,7 @@ import org.springframework.security.web.SecurityFilterChain;
  * Spring Security 配置：账号密码登录
  * <p>
  * 后续扩展微信 / QQ / 支付宝等第三方登录时，可在此处接入 OAuth2 Client。
+ * @author Bestchickenman
  */
 @Configuration
 @EnableWebSecurity

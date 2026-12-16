@@ -12,6 +12,7 @@ import java.util.List;
 
 /**
  * 新闻数据访问接口
+ * @author Bestchickenman
  */
 @Mapper
 public interface NewsMapper {

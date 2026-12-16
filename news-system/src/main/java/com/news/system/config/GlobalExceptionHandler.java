@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 
 /**
  * 全局异常处理：页面请求出错时返回错误页
+ * @author Bestchickenman
  */
 @ControllerAdvice
 public class GlobalExceptionHandler {

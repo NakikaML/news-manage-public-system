@@ -21,6 +21,7 @@ import java.util.Map;
 
 /**
  * 新闻管理控制器：负责页面展示与新闻的增加、修改
+ * @author Bestchickenman
  */
 @Controller
 @RequestMapping

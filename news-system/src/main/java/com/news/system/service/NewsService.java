@@ -6,6 +6,7 @@ import java.util.List;
 
 /**
  * 新闻业务接口
+ * @author Bestchickenman
  */
 public interface NewsService {
 
