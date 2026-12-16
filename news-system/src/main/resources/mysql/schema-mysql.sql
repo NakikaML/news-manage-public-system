@@ -1,4 +1,5 @@
--- MySQL 8 建表脚本（应用启动时由 spring.sql.init 执行）
+-- MySQL 8 建表脚本（默认由 spring.sql.init 在启动时执行；也可手动执行：先用 mysql 客户端执行 CREATE DATABASE news_db 并 USE news_db）
+-- 独立手动部署：CREATE DATABASE IF NOT EXISTS news_db DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci; USE news_db;
 CREATE TABLE IF NOT EXISTS sys_user (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
     username VARCHAR(50) NOT NULL,

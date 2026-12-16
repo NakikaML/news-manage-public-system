@@ -35,8 +35,7 @@ import static org.mockito.Mockito.reset;
  * @author lzlzlxlxl
  */
 @SpringBootTest(properties = {
-        "spring.datasource.url=jdbc:h2:mem:news_tx;MODE=MySQL;DB_CLOSE_DELAY=-1;DATABASE_TO_LOWER=TRUE",
-        "app.seed.enabled=false"
+        "spring.datasource.url=jdbc:h2:mem:news_tx;MODE=MySQL;DB_CLOSE_DELAY=-1;DATABASE_TO_LOWER=TRUE"
 })
 @ActiveProfiles("test")
 class TransactionRollbackTest {

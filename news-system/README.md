@@ -1,4 +1,4 @@
-﻿# 潮闻 · 新闻管理与发布系统（Spring Boot + MVC + MySQL）
+# 潮闻 · 新闻管理与发布系统（Spring Boot + MVC + MySQL）
 
 本项目以课程提供的 `news-manage-public-system-main.zip` 为初始框架，在其 Spring Security 账号登录、新闻增加与修改功能的基础上，完成了新闻审核发布、新闻禁止、新闻评论、新闻搜索、前台展示、新闻分栏与声明式事务管理。系统采用 B/S 架构，适合作为 Java Web / Spring Boot 课程设计或综合实践项目。
 
@@ -8,7 +8,7 @@
 | 指标 | 实现方式 |
 |---|---|
 | （a）MVC 模式开发 | `controller` 控制器、`service` 业务层、`mapper` 数据访问层、`entity/dto` 模型、Thymeleaf 视图；Spring MVC 负责请求分发与参数绑定 |
-| （b）MySQL 数据库 | MySQL 8 + InnoDB + utf8mb4；共 6 张表；提供自动执行脚本与独立 SQL 脚本 |
+| （b）MySQL 数据库 | MySQL 8 + InnoDB + utf8mb4；共 7 张表（news、sys_user、category、news_comment、news_audit、search_log、social_account）；建表脚本与演示数据脚本统一放在 `src/main/resources` 下 |
 | （c）Spring Boot 框架 | Spring Boot 4.0.8、Java 17、Maven；使用 Spring MVC、Spring Security、Spring 事务、MyBatis |
 | （d）事务管理 | `@Transactional` 声明式事务；审核、禁止、评论计数、栏目改名等操作保证原子性；含回滚测试 |
 
@@ -71,10 +71,11 @@ java -jar target/news-system.jar --spring.profiles.active=h2
 
 ## 五、MySQL 配置
 
-使用 `mysql` profile 时连接 MySQL 8，启动时自动执行 `src/main/resources/mysql/schema-mysql.sql` 建表；数据库不存在时会尝试自动创建 `news_db`（需要账号具备权限）。也可以先手动执行独立脚本：
+使用 `mysql` profile 时连接 MySQL 8，启动时自动执行 `src/main/resources/mysql/schema-mysql.sql` 建表；数据库不存在时会尝试自动创建 `news_db`（需要账号具备权限）。也可以手动执行建表脚本与演示数据脚本：
 
 ```text
-sql/news_system.sql
+src/main/resources/mysql/schema-mysql.sql   # MySQL 建表脚本
+src/main/resources/data.sql                 # 演示数据脚本
 ```
 
 如果此前已经运行过初始框架并存在旧版 `news_db`，旧 `news` 表可能缺少 `views`、`comment_count`、`published_at` 等字段。请先备份数据，再选择删除旧库后重建，或手动迁移旧库；不要直接让新版本连接缺少字段的旧表。
@@ -136,20 +137,21 @@ MySQL 核心表：
 ```text
 news-system/
 ├── pom.xml
-├── sql/news_system.sql                    # 独立 MySQL 建库建表脚本
+├── settings-central.xml                   # Maven 中央仓库配置（可选）
 ├── src/main/java/com/news/system
 │   ├── NewsSystemApplication.java
-│   ├── common/                            # 角色、状态、异常、分页、密码/高亮等通用类
-│   ├── config/                            # Spring Security、MVC、异常处理、审计初始化
+│   ├── common/                            # 角色、状态、异常、分页、高亮等通用类
+│   ├── config/                            # Spring Security、MVC、OAuth2、异常处理
 │   ├── controller/                        # 首页、新闻、搜索、评论、登录注册、编辑、管理员控制器
 │   ├── dto/                               # 表单与搜索 DTO
-│   ├── entity/                            # User、News、Category、Comment、Audit、SearchLog
+│   ├── entity/                            # User、News、Category、Comment、Audit、SearchLog、SocialAccount
 │   ├── mapper/                            # MyBatis Mapper 接口
 │   └── service/impl/                      # 业务实现与事务边界
 ├── src/main/resources
 │   ├── application.yml                    # 默认 H2 配置 + mysql profile
 │   ├── schema.sql                         # H2 建表脚本
-│   ├── mysql/schema-mysql.sql             # MySQL 建表脚本
+│   ├── data.sql                           # 演示数据初始化脚本（用户/栏目/新闻/评论/审计/搜索日志）
+│   ├── mysql/schema-mysql.sql             # MySQL 建表脚本（可独立执行）
 │   ├── mapper/NewsMapper.xml              # 动态查询与条件更新 SQL
 │   ├── templates/                         # Thymeleaf 页面
 │   └── static/                            # CSS、JS、图标
@@ -187,7 +189,7 @@ mvn test
 - 登录页提供“第三方账号登录（演示）”入口（`/oauth2/authorization/demo`）；未绑定过系统用户的第三方账号首次登录会自动创建系统用户并绑定。
 - 账号密码登录后在顶部“账号中心”（`/account`）可查看、绑定、解绑第三方账号（`/oauth2/bind/demo`）。
 - 演示 Provider 仅用于本地课程演示；接入真实微信 / QQ / 支付宝时，在 `application.yml` 中配置 `spring.security.oauth2.client.registration.*` 的真实平台参数，并移除或禁用演示 Provider 与 `DemoOAuth2Controller`。
-- 相关表：`social_account`（第三方账号绑定），已包含在 `schema.sql`、`mysql/schema-mysql.sql` 和 `sql/news_system.sql` 中。
+- 相关表：`social_account`（第三方账号绑定），已包含在 `schema.sql` 与 `mysql/schema-mysql.sql` 中。
 
 ## 十二、开发提示
 
