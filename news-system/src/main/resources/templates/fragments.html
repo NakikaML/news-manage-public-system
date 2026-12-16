@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${title} + ' - 新闻管理与发布系统'">新闻管理与发布系统</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<header th:fragment="nav" class="site-header">
+    <div class="header-inner">
+        <a class="logo" th:href="@{/}">新闻管理与发布系统</a>
+        <nav class="nav">
+            <a th:href="@{/}">首页</a>
+            <a th:href="@{/news/list}">新闻列表</a>
+            <a th:href="@{/news/add}" class="btn-nav">新增新闻</a>
+        </nav>
+    </div>
+</header>
+
+<footer th:fragment="footer" class="site-footer">
+    <div class="footer-inner">
+        <p>新闻管理与发布系统 · Spring Boot + MyBatis + Thymeleaf</p>
+        <p class="muted">Internet 开发综合实践课程项目</p>
+    </div>
+</footer>
+
+</body>
+</html>

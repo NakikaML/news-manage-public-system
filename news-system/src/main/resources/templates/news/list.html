@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('新闻列表')}"></head>
+<body>
+<div th:replace="~{fragments :: nav}"></div>
+
+<main class="container">
+    <div class="page-head">
+        <h1>新闻列表</h1>
+        <a class="btn btn-primary" th:href="@{/news/add}">+ 新增新闻</a>
+    </div>
+
+    <div class="category-tabs">
+        <a th:href="@{/news/list}" th:classappend="${currentCategory == null ? 'active' : ''}">全部</a>
+        <a th:each="c : ${categories}"
+           th:href="@{/news/list(category=${c})}"
+           th:text="${c}"
+           th:classappend="${currentCategory == c ? 'active' : ''}">栏目</a>
+    </div>
+
+    <table class="table" th:if="${!#lists.isEmpty(newsList)}">
+        <thead>
+        <tr>
+            <th style="width:70px">编号</th>
+            <th>标题</th>
+            <th style="width:90px">栏目</th>
+            <th style="width:110px">作者</th>
+            <th style="width:90px">状态</th>
+            <th style="width:150px">更新时间</th>
+            <th style="width:150px">操作</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="n : ${newsList}">
+            <td th:text="${n.id}">1</td>
+            <td><a th:href="@{/news/{id}(id=${n.id})}" th:text="${n.title}">标题</a></td>
+            <td th:text="${n.category}">栏目</td>
+            <td th:text="${n.author}">作者</td>
+            <td><span class="status-badge" th:classappend="${n.status}" th:text="${n.status == 'PUBLISHED' ? '已发布' : (n.status == 'DRAFT' ? '草稿' : (n.status == 'PENDING' ? '待审核' : '已禁止'))}">状态</span></td>
+            <td th:text="${#temporals.format(n.updatedAt, 'yyyy-MM-dd HH:mm')}">时间</td>
+            <td class="actions">
+                <a class="link" th:href="@{/news/{id}(id=${n.id})}">查看</a>
+                <a class="link" th:href="@{/news/edit/{id}(id=${n.id})}">修改</a>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+    <p class="empty" th:if="${#lists.isEmpty(newsList)}">该栏目下暂无新闻。</p>
+</main>
+
+<div th:replace="~{fragments :: footer}"></div>
+</body>
+</html>

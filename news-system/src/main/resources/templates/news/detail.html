@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head(${news.title})}"></head>
+<body>
+<div th:replace="~{fragments :: nav}"></div>
+
+<main class="container">
+    <div th:if="${success}" class="alert alert-success" th:text="${success}">操作成功</div>
+
+    <article class="news-detail">
+        <div class="detail-head">
+            <span class="badge" th:text="${news.category}">栏目</span>
+            <span class="status-badge" th:classappend="${news.status}"
+                  th:text="${news.status == 'PUBLISHED' ? '已发布' : (news.status == 'DRAFT' ? '草稿' : (news.status == 'PENDING' ? '待审核' : '已禁止'))}">状态</span>
+            <span class="top-badge" th:if="${news.top}">置顶</span>
+        </div>
+        <h1 th:text="${news.title}">新闻标题</h1>
+        <div class="meta">
+            <span th:text="'作者：' + ${news.author != null ? news.author : '佚名'}">作者</span>
+            <span th:text="'创建时间：' + ${#temporals.format(news.createdAt, 'yyyy-MM-dd HH:mm')}">时间</span>
+            <span th:text="'更新时间：' + ${#temporals.format(news.updatedAt, 'yyyy-MM-dd HH:mm')}">时间</span>
+        </div>
+        <div class="summary" th:if="${news.summary != null and !news.summary.isBlank()}" th:text="${news.summary}">摘要</div>
+        <div class="content" th:text="${news.content}">正文内容</div>
+
+        <div class="detail-actions">
+            <a class="btn" th:href="@{/news/list}">返回列表</a>
+            <a class="btn btn-primary" th:href="@{/news/edit/{id}(id=${news.id})}">修改新闻</a>
+            <form th:action="@{/news/status/{id}(id=${news.id})}" method="post" class="status-form">
+                <select name="status">
+                    <option value="DRAFT" th:selected="${news.status == 'DRAFT'}">草稿</option>
+                    <option value="PENDING" th:selected="${news.status == 'PENDING'}">待审核</option>
+                    <option value="PUBLISHED" th:selected="${news.status == 'PUBLISHED'}">已发布</option>
+                    <option value="BANNED" th:selected="${news.status == 'BANNED'}">已禁止</option>
+                </select>
+                <button type="submit" class="btn">更新状态</button>
+            </form>
+        </div>
+    </article>
+</main>
+
+<div th:replace="~{fragments :: footer}"></div>
+</body>
+</html>

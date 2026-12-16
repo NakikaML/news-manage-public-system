@@ -1,0 +1,51 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: news-system
+  datasource:
+    # 默认使用 H2 内存数据库，启动即可用；切换 MySQL 时使用 mysql profile
+    url: jdbc:h2:mem:newsdb;MODE=MySQL;DB_CLOSE_DELAY=-1;DATABASE_TO_LOWER=TRUE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:schema.sql
+      data-locations: classpath:data.sql
+      encoding: UTF-8
+  thymeleaf:
+    cache: false
+    encoding: UTF-8
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+
+mybatis:
+  configuration:
+    map-underscore-to-camel-case: true
+
+logging:
+  level:
+    com.news.system.mapper: debug
+
+---
+# MySQL 配置：启动时加 --spring.profiles.active=mysql，并先执行 src/main/resources/mysql/schema-mysql.sql
+spring:
+  config:
+    activate:
+      on-profile: mysql
+  datasource:
+    url: jdbc:mysql://localhost:3306/news_db?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&createDatabaseIfNotExist=true
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    username: root
+    password: 123456
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:mysql/schema-mysql.sql
+      data-locations: classpath:data.sql
+      encoding: UTF-8
