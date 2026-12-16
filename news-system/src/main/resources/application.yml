@@ -15,23 +15,25 @@ server:
 spring:
   application:
     name: news-system
+  # 默认使用 H2 内存数据库，无需安装 MySQL 即可以一键启动；
+  # 需要使用 MySQL 8 时，在环境变量或 application-mysql.yml 中配置 DB_* 并激活 mysql profile。
   datasource:
-    # 默认使用 MySQL 8；没有安装 MySQL 时可用 --spring.profiles.active=h2 快速体验
-    url: ${DB_URL:jdbc:mysql://localhost:3306/news_db?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&createDatabaseIfNotExist=true&allowPublicKeyRetrieval=true&useSSL=false}
-    driver-class-name: com.mysql.cj.jdbc.Driver
-    username: ${DB_USERNAME:root}
-    password: ${DB_PASSWORD:123456}
+    url: jdbc:h2:mem:newsdb;MODE=MySQL;DB_CLOSE_DELAY=-1;DATABASE_TO_LOWER=TRUE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
   sql:
     init:
       mode: always
-      schema-locations: classpath:mysql/schema-mysql.sql
+      schema-locations: classpath:schema.sql
       encoding: UTF-8
   thymeleaf:
     cache: false
     encoding: UTF-8
   h2:
     console:
-      enabled: false
+      enabled: true
+      path: /h2-console
   web:
     resources:
       cache:
@@ -54,25 +56,24 @@ logging:
     com.news.system: info
 
 ---
-# 本地演示：H2 内存数据库，MySQL 兼容模式
+# 使用 MySQL 8 时激活该 profile（--spring.profiles.active=mysql 或环境变量 SPRING_PROFILES_ACTIVE=mysql）
 spring:
   config:
     activate:
-      on-profile: h2
+      on-profile: mysql
   datasource:
-    url: jdbc:h2:mem:newsdb;MODE=MySQL;DB_CLOSE_DELAY=-1;DATABASE_TO_LOWER=TRUE
-    driver-class-name: org.h2.Driver
-    username: sa
-    password:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/news_db?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&createDatabaseIfNotExist=true&allowPublicKeyRetrieval=true&useSSL=false}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:123456}
   sql:
     init:
       mode: always
-      schema-locations: classpath:schema.sql
+      schema-locations: classpath:mysql/schema-mysql.sql
       encoding: UTF-8
   h2:
     console:
-      enabled: true
-      path: /h2-console
+      enabled: false
 
 logging:
   level:

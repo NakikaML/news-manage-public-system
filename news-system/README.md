@@ -38,19 +38,14 @@
 
 ## 四、用 IntelliJ IDEA 运行
 
-1. 安装 **JDK 17** 和 **MySQL 8**（MySQL 安装后启动服务，默认端口 3306）。
+1. 安装 **JDK 17**（默认使用 H2 内存数据库，无需安装 MySQL；如需 MySQL 8 请另行安装并启动服务）。
 2. 用 IDEA 打开 `news-system` 文件夹（或其中的 `pom.xml`），等待 Maven 导入依赖。
 3. 在 IDEA 的 `Run/Debug Configurations` 中新建 Spring Boot 配置：
    - Main class：`com.news.system.NewsSystemApplication`
    - Use classpath of module：`news-system`
-   - Active profiles：留空则连接 MySQL；填写 `h2` 可在不安装数据库的情况下体验。
-4. 检查数据库配置，默认值等价于：
-   - 地址：`jdbc:mysql://localhost:3306/news_db`
-   - 用户名：`root`
-   - 密码：`123456`
-   - 可以通过环境变量 `DB_USERNAME`、`DB_PASSWORD`、`DB_URL` 覆盖。
-5. 启动后访问 <http://localhost:8080>。首次启动会自动建表并写入演示数据（`app.seed.enabled=true`）。
-6. 如果希望使用 H2 内存数据库快速体验，在 IDEA 的 Active profiles 填 `h2`，或在命令行加 `--spring.profiles.active=h2`。
+   - Active profiles：留空即可（默认使用 H2 内存数据库）；需要使用 MySQL 时填写 `mysql`。
+4. 启动后访问 <http://localhost:8080>。首次启动会自动建表并写入演示数据（`app.seed.enabled=true`）。
+5. 如需使用 MySQL 8：配置 `DB_URL`（默认 `jdbc:mysql://localhost:3306/news_db`）、`DB_USERNAME`（默认 `root`）、`DB_PASSWORD`（默认 `123456`），并将 Active profiles 设为 `mysql`（或命令行加 `--spring.profiles.active=mysql`）。
 
 ### 命令行运行
 
@@ -76,7 +71,7 @@ java -jar target/news-system.jar --spring.profiles.active=h2
 
 ## 五、MySQL 配置
 
-应用默认连接 MySQL 8，启动时自动执行 `src/main/resources/mysql/schema-mysql.sql` 建表；数据库不存在时会尝试自动创建 `news_db`（需要账号具备权限）。也可以先手动执行独立脚本：
+使用 `mysql` profile 时连接 MySQL 8，启动时自动执行 `src/main/resources/mysql/schema-mysql.sql` 建表；数据库不存在时会尝试自动创建 `news_db`（需要账号具备权限）。也可以先手动执行独立脚本：
 
 ```text
 sql/news_system.sql
@@ -152,7 +147,7 @@ news-system/
 │   ├── mapper/                            # MyBatis Mapper 接口
 │   └── service/impl/                      # 业务实现与事务边界
 ├── src/main/resources
-│   ├── application.yml                    # MySQL 默认配置 + h2 profile
+│   ├── application.yml                    # 默认 H2 配置 + mysql profile
 │   ├── schema.sql                         # H2 建表脚本
 │   ├── mysql/schema-mysql.sql             # MySQL 建表脚本
 │   ├── mapper/NewsMapper.xml              # 动态查询与条件更新 SQL
@@ -196,7 +191,7 @@ mvn test
 
 ## 十二、开发提示
 
-- 应用默认连接 MySQL；没有 MySQL 时使用 `h2` profile。
+- 应用默认使用 H2 内存数据库一键启动；需要持久化数据时使用 `mysql` profile 连接 MySQL 8。
 - 演示数据只在数据库为空时写入；数据库已有数据时会跳过，避免覆盖。
 - 静态资源、页面样式与 JS 均放在项目内，不依赖外部 CDN。
 - 若修改了代码，建议执行 `mvn clean test` 后再打包，避免旧的编译资源残留。

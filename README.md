@@ -1,15 +1,14 @@
-# 新闻管理与发布系统（潮闻）
+﻿# 新闻管理与发布系统（潮闻）
 
 “新闻管理与发布系统”课程设计项目，采用 **Spring Boot + Spring MVC + MyBatis + Thymeleaf + MySQL** 构建的 B/S 架构新闻管理系统。
 
 ## 快速开始
 
-1. 启动 MySQL 8，确认端口 3306 可用（没有 MySQL 时可直接使用 `h2` profile）。
-2. 用 IntelliJ IDEA 打开 `news-system/pom.xml`，选择 JDK 17，等待 Maven 导入依赖。
-3. 运行 `com.news.system.NewsSystemApplication`。
-4. 浏览器访问 <http://localhost:8080>。
+1. 用 IntelliJ IDEA 打开 `news-system/pom.xml`，选择 JDK 17，等待 Maven 导入依赖。
+2. 直接运行 `com.news.system.NewsSystemApplication`（默认使用 H2 内存数据库，无需额外安装数据库）。
+3. 浏览器访问 <http://localhost:8080>。
 
-默认数据库配置为 `root/123456`、`localhost:3306/news_db`，可以通过环境变量 `DB_USERNAME`、`DB_PASSWORD`、`DB_URL` 或 `application.yml` 修改。没有 MySQL 时，在运行配置中设置 profile `h2`（或命令行加 `--spring.profiles.active=h2`）即可使用 H2 内存数据库演示环境。
+如需使用 MySQL 8：在 `application.yml` 或环境变量中配置数据库连接（`DB_URL` / `DB_USERNAME` / `DB_PASSWORD`，默认 `root/123456`、`localhost:3306/news_db`），然后以 `--spring.profiles.active=mysql` 启动。
 
 详细运行说明、目录结构与访问地址见 [news-system/README.md](news-system/README.md)。
 
