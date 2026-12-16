@@ -6,6 +6,7 @@ import java.io.Serializable;
 
 /**
  * 放入 Session 的轻量登录用户对象，不包含密码散列。
+ * @author lzlzlxlxl
  */
 public class LoginUser implements Serializable {
 

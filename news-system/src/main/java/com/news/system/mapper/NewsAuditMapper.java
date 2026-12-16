@@ -11,6 +11,7 @@ import java.util.List;
 
 /**
  * 新闻审计日志数据访问接口。
+ * @author lzlzlxlxl
  */
 @Mapper
 public interface NewsAuditMapper {

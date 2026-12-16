@@ -4,6 +4,7 @@ import java.time.LocalDateTime;
 
 /**
  * 新闻栏目（分栏）。
+ * @author lzlzlxlxl
  */
 public class Category {
 

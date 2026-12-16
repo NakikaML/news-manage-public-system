@@ -26,6 +26,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * 新闻采编、审核发布、禁止以及栏目同步的业务集成测试。
+ * @author lzlzlxlxl
  */
 @SpringBootTest
 @ActiveProfiles("test")

@@ -13,6 +13,7 @@ import java.util.List;
 
 /**
  * 新闻栏目数据访问接口。
+ * @author lzlzlxlxl
  */
 @Mapper
 public interface CategoryMapper {

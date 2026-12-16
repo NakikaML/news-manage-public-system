@@ -32,6 +32,7 @@ import static org.mockito.Mockito.reset;
 /**
  * 事务回滚验证：审计日志写入失败时审核动作回滚；评论写入失败时评论数递增回滚。
  * 使用模拟 Mapper 制造“第二步失败”的场景，不依赖数据库触发器。
+ * @author lzlzlxlxl
  */
 @SpringBootTest(properties = {
         "spring.datasource.url=jdbc:h2:mem:news_tx;MODE=MySQL;DB_CLOSE_DELAY=-1;DATABASE_TO_LOWER=TRUE",

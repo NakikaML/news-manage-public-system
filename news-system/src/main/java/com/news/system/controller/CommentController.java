@@ -18,6 +18,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 /**
  * 评论发表与取消。
+ * @author lzlzlxlxl
  */
 @Controller
 public class CommentController {

@@ -15,6 +15,7 @@ import java.util.Map;
 
 /**
  * 前台首页：头条、新闻分栏与热门搜索。
+ * @author lzlzlxlxl
  */
 @Controller
 public class HomeController {

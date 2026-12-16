@@ -7,6 +7,7 @@ import java.time.LocalDateTime;
 
 /**
  * 新闻审计日志，记录提交、审核、禁止等关键动作。
+ * @author lzlzlxlxl
  */
 public class NewsAuditLog {
 

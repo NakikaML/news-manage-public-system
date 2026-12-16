@@ -11,6 +11,7 @@ import java.util.List;
 
 /**
  * 新闻采编、审核发布、禁止以及前台展示查询。
+ * @author Bestchickenman
  */
 public interface NewsService {
 

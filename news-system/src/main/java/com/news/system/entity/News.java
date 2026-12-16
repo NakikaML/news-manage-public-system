@@ -6,6 +6,7 @@ import java.time.LocalDateTime;
 
 /**
  * 新闻实体，对应 news 表。
+ * @author Bestchickenman
  */
 public class News {
 

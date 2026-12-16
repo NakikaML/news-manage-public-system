@@ -20,6 +20,7 @@ import java.util.Locale;
 
 /**
  * 新闻搜索页面。
+ * @author lzlzlxlxl
  */
 @Controller
 public class SearchController {

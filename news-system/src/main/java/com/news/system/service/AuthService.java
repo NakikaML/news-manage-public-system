@@ -5,6 +5,7 @@ import com.news.system.dto.RegisterForm;
 
 /**
  * 登录与读者注册。
+ * @author lzlzlxlxl
  */
 public interface AuthService {
 

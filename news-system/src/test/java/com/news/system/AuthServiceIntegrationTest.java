@@ -18,6 +18,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * 读者注册、BCrypt 密码存储与登录校验测试。
+ * @author lzlzlxlxl
  */
 @SpringBootTest
 @ActiveProfiles("test")

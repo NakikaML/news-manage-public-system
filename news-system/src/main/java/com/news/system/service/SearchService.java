@@ -8,6 +8,7 @@ import java.util.List;
 
 /**
  * 新闻搜索与热搜词。
+ * @author lzlzlxlxl
  */
 public interface SearchService {
 

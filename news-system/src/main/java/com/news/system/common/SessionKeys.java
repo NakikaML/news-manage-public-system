@@ -2,6 +2,7 @@ package com.news.system.common;
 
 /**
  * Session 属性名统一在此维护，避免魔法字符串散落。
+ * @author lzlzlxlxl
  */
 public final class SessionKeys {
 

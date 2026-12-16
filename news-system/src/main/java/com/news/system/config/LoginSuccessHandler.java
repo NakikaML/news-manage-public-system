@@ -18,6 +18,7 @@ import java.io.IOException;
 /**
  * 登录成功后的跳转：优先回到 redirect 参数指定的站内地址，否则按角色进入对应工作台。
  * 同时把当前用户写入 Session，供 Thymeleaf 页面直接展示。
+ * @author lzlzlxlxl
  */
 @Component
 public class LoginSuccessHandler implements AuthenticationSuccessHandler {

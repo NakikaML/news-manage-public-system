@@ -15,6 +15,7 @@ import java.util.List;
 
 /**
  * 新闻分栏管理实现。
+ * @author lzlzlxlxl
  */
 @Service
 public class CategoryServiceImpl implements CategoryService {

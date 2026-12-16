@@ -26,6 +26,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 /**
  * 编辑部工作台：新闻增加、修改与提交审核。
+ * @author lzlzlxlxl
  */
 @Controller
 @RequestMapping("/editor")

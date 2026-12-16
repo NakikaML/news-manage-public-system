@@ -22,6 +22,7 @@ import java.util.List;
 
 /**
  * 前台新闻列表与详情。
+ * @author Bestchickenman
  */
 @Controller
 public class NewsController {

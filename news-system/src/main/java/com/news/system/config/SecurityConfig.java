@@ -19,6 +19,7 @@ import org.springframework.security.web.SecurityFilterChain;
  * <p>该配置沿用课程初始框架的账号密码登录方式，并在其基础上补充：
  * 管理员 / 编辑 / 读者三类角色；/admin/** 仅管理员可用；/editor/** 仅管理员与编辑可用；
  * 评论、审核、禁止等写操作均要求登录且通过 CSRF 校验。</p>
+ * @author Bestchickenman
  */
 @Configuration
 @EnableWebSecurity

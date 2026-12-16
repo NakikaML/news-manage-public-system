@@ -4,6 +4,7 @@ import java.time.LocalDateTime;
 
 /**
  * 搜索行为日志，用于统计热门搜索词。
+ * @author lzlzlxlxl
  */
 public class SearchLog {
 

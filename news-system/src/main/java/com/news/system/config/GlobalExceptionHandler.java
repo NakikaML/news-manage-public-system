@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 
 /**
  * 页面请求统一异常处理：业务异常显示友好提示，未知异常记录日志后返回 500 页面。
+ * @author Bestchickenman
  */
 @ControllerAdvice
 public class GlobalExceptionHandler {

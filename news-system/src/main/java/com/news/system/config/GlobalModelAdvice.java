@@ -11,6 +11,7 @@ import java.util.Locale;
 
 /**
  * 所有页面共享的导航栏目与日期文案。
+ * @author lzlzlxlxl
  */
 @ControllerAdvice
 public class GlobalModelAdvice {

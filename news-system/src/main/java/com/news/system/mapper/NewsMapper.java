@@ -11,6 +11,7 @@ import java.util.List;
 /**
  * 新闻数据访问接口。SQL 主体集中在 mapper/NewsMapper.xml 中，
  * 便于维护动态条件、排序以及工作流中的条件更新。
+ * @author Bestchickenman
  */
 @Mapper
 public interface NewsMapper {

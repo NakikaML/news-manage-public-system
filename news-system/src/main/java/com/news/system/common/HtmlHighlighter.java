@@ -14,6 +14,7 @@ import java.util.stream.Collectors;
 
 /**
  * 搜索结果摘要与高亮。先做 HTML 转义再进行高亮，避免把用户输入当作 HTML 渲染。
+ * @author lzlzlxlxl
  */
 public final class HtmlHighlighter {
 

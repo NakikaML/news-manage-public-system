@@ -31,6 +31,7 @@ import java.util.Map;
  * 关键词按空白切分为多个词项，词项之间采用 AND 语义；
  * 每个词项在标题、摘要、正文中做包含匹配，并按命中位置加权计算相关度。
  * 该实现不依赖全文索引，对中文分词无特殊要求，适合课程项目的数据规模。
+ * @author lzlzlxlxl
  */
 @Service
 @Transactional(readOnly = true)

@@ -31,6 +31,7 @@ import java.util.Map;
 /**
  * 首次启动时写入演示数据。所有内容均为课程演示用虚构新闻，不代表真实报道。
  * 通过 app.seed.enabled=false 可关闭。
+ * @author lzlzlxlxl
  */
 @Component
 public class DataSeeder implements ApplicationRunner {

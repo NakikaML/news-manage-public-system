@@ -2,6 +2,7 @@ package com.news.system.entity;
 
 /**
  * 热门搜索词统计结果。
+ * @author lzlzlxlxl
  */
 public class HotKeyword {
 

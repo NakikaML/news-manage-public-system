@@ -6,6 +6,7 @@ import java.util.List;
 
 /**
  * 新闻分栏（栏目）管理。
+ * @author lzlzlxlxl
  */
 public interface CategoryService {
 

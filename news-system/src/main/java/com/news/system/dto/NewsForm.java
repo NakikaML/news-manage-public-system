@@ -5,6 +5,7 @@ import jakarta.validation.constraints.Size;
 
 /**
  * 新增/修改新闻的表单对象。状态不在此表单中提交，由工作流控制。
+ * @author lzlzlxlxl
  */
 public class NewsForm {
 

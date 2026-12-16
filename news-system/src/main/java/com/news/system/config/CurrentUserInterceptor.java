@@ -17,6 +17,7 @@ import org.springframework.web.servlet.HandlerInterceptor;
  * 将 Spring Security 的登录态同步为模板使用的 LoginUser。
  * 登录成功后由 LoginSuccessHandler 主动写入；对于测试或 SecurityContext 直接认证的场景，
  * 这里按需从数据库补齐，避免在模板中散落 Security 相关判断。
+ * @author lzlzlxlxl
  */
 @Component
 public class CurrentUserInterceptor implements HandlerInterceptor {

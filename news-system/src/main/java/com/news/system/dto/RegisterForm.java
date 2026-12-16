@@ -6,6 +6,7 @@ import jakarta.validation.constraints.Size;
 
 /**
  * 读者注册表单。
+ * @author lzlzlxlxl
  */
 public class RegisterForm {
 

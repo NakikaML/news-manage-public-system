@@ -10,6 +10,7 @@ import java.time.LocalDateTime;
 
 /**
  * 搜索日志写入。使用独立事务，日志写入失败不能影响搜索主流程。
+ * @author lzlzlxlxl
  */
 @Service
 public class SearchLogService {

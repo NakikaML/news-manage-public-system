@@ -2,6 +2,7 @@ package com.news.system.common;
 
 /**
  * 与新闻生命周期相关的审计动作。
+ * @author lzlzlxlxl
  */
 public enum AuditAction {
     CREATE("创建草稿"),

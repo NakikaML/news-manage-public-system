@@ -5,6 +5,7 @@ import jakarta.validation.constraints.Size;
 
 /**
  * 发表评论表单。
+ * @author lzlzlxlxl
  */
 public class CommentForm {
 

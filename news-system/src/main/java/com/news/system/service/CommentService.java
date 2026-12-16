@@ -9,6 +9,7 @@ import java.util.List;
 
 /**
  * 新闻评论的发布、取消与管理查询。
+ * @author lzlzlxlxl
  */
 public interface CommentService {
 

@@ -4,6 +4,7 @@ import java.util.List;
 
 /**
  * 简单分页结果，避免为了分页引入额外框架。
+ * @author lzlzlxlxl
  */
 public class PageResult<T> {
 

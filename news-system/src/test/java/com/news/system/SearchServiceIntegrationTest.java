@@ -20,6 +20,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * 新闻搜索的多条件、排序、分页、高亮与热搜词测试。
+ * @author lzlzlxlxl
  */
 @SpringBootTest
 @ActiveProfiles("test")

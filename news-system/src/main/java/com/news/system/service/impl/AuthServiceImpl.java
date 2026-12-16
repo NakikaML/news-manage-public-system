@@ -16,6 +16,7 @@ import java.util.Locale;
 
 /**
  * 登录与注册实现。密码使用 PBKDF2 散列，不保存明文。
+ * @author lzlzlxlxl
  */
 @Service
 public class AuthServiceImpl implements AuthService {

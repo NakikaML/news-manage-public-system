@@ -4,6 +4,7 @@ import java.time.LocalDateTime;
 
 /**
  * 搜索结果视图对象。titleHtml / summaryHtml 已经过 HTML 转义和关键词高亮处理。
+ * @author lzlzlxlxl
  */
 public class SearchItem {
 

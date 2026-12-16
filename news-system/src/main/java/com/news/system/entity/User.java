@@ -7,6 +7,7 @@ import java.time.LocalDateTime;
 /**
  * 系统用户，对应 sys_user 表。
  * 密码使用 Spring Security 的 BCryptPasswordEncoder 加密后保存。
+ * @author lzlzlxlxl
  */
 public class User {
 

@@ -6,6 +6,7 @@ import java.util.List;
 
 /**
  * 搜索返回值：分页结果 + 本次查询词项。
+ * @author lzlzlxlxl
  */
 public class SearchResult {
 

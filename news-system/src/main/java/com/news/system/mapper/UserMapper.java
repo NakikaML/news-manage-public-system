@@ -9,6 +9,7 @@ import org.apache.ibatis.annotations.Select;
 
 /**
  * 用户数据访问接口，对应 sys_user 表。
+ * @author lzlzlxlxl
  */
 @Mapper
 public interface UserMapper {

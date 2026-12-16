@@ -27,6 +27,7 @@ import java.util.List;
 
 /**
  * 管理员后台：仪表盘、审核发布、禁止、评论与栏目管理。
+ * @author lzlzlxlxl
  */
 @Controller
 @RequestMapping("/admin")

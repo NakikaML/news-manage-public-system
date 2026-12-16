@@ -6,6 +6,7 @@ import java.time.LocalDate;
 
 /**
  * 新闻搜索条件。日期使用 yyyy-MM-dd 格式绑定。
+ * @author lzlzlxlxl
  */
 public class SearchCriteria {
 

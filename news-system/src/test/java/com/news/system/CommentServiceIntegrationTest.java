@@ -22,6 +22,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * 新闻评论发布、取消及评论数事务的集成测试。
+ * @author lzlzlxlxl
  */
 @SpringBootTest
 @ActiveProfiles("test")

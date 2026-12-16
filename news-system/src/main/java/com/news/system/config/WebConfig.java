@@ -6,6 +6,7 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 /**
  * Spring MVC 配置：注册登录与权限拦截器。
+ * @author lzlzlxlxl
  */
 @Configuration
 public class WebConfig implements WebMvcConfigurer {

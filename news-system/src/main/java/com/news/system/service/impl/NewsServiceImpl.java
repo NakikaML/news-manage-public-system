@@ -25,6 +25,7 @@ import java.util.Objects;
  * 新闻业务实现。
  * 审核、禁止等动作采用“条件更新 + 审计日志”的模式，并放在同一个事务中：
  * 只要审计日志写入失败，状态变更会一起回滚。
+ * @author Bestchickenman
  */
 @Service
 @Transactional(readOnly = true)

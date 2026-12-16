@@ -5,6 +5,7 @@ import java.time.LocalDateTime;
 /**
  * 新闻评论，对应 news_comment 表。
  * 删除采用逻辑删除，保留审计线索。
+ * @author lzlzlxlxl
  */
 public class Comment {
 

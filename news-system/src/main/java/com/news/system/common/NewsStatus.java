@@ -3,6 +3,7 @@ package com.news.system.common;
 /**
  * 新闻状态机：草稿 -> 待审核 -> 已发布；审核驳回后退回编辑；
  * 已发布新闻可被管理员禁止，禁止后可解除。
+ * @author lzlzlxlxl
  */
 public enum NewsStatus {
     DRAFT("草稿"),

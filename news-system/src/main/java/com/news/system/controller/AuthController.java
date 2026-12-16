@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 /**
  * 登录页、注册页。
  * 登录提交由 Spring Security 的过滤器处理；本类只负责页面展示与读者注册。
+ * @author lzlzlxlxl
  */
 @Controller
 public class AuthController {

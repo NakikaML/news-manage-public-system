@@ -13,6 +13,7 @@ import java.util.List;
 
 /**
  * 搜索日志与热搜词统计。
+ * @author lzlzlxlxl
  */
 @Mapper
 public interface SearchLogMapper {

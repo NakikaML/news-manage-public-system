@@ -21,6 +21,7 @@ import java.util.List;
 /**
  * 评论模块实现。
  * 评论发布与评论数递增、评论取消与评论数递减分别处于同一事务中。
+ * @author lzlzlxlxl
  */
 @Service
 @Transactional(readOnly = true)

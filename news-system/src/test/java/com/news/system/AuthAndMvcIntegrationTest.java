@@ -29,6 +29,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 /**
  * Spring MVC + Spring Security：页面渲染、登录跳转、角色拦截、CSRF 与评论提交测试。
+ * @author lzlzlxlxl
  */
 @SpringBootTest
 @ActiveProfiles("test")
