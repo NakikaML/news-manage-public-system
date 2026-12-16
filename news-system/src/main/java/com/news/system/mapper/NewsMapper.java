@@ -42,6 +42,21 @@ public interface NewsMapper {
     @Select("SELECT * FROM news WHERE status = #{status} ORDER BY updated_at, id")
     List<News> queue(@Param("status") String status);
 
+    /** 已禁止的新闻列表（管理员/编辑查看） */
+    @Select("SELECT id, title, category, author, summary, content, status, top, revision, " +
+            "created_at AS createdAt, updated_at AS updatedAt FROM news WHERE status = 'BANNED' ORDER BY updated_at DESC, id DESC")
+    List<News> selectBanned();
+
+    /** 禁止新闻：已发布 -> 已禁止（带版本号乐观锁） */
+    @Update("UPDATE news SET status = 'BANNED', updated_at = CURRENT_TIMESTAMP, revision = revision + 1 " +
+            "WHERE id = #{id} AND status = 'PUBLISHED' AND revision = #{revision}")
+    int banNews(@Param("id") Long id, @Param("revision") long revision);
+
+    /** 取消禁止：已禁止 -> 已发布（带版本号乐观锁） */
+    @Update("UPDATE news SET status = 'PUBLISHED', updated_at = CURRENT_TIMESTAMP, revision = revision + 1 " +
+            "WHERE id = #{id} AND status = 'BANNED' AND revision = #{revision}")
+    int unbanNews(@Param("id") Long id, @Param("revision") long revision);
+
     @Update("UPDATE news SET status = #{target}, updated_at = CURRENT_TIMESTAMP, revision = revision + 1 " +
             "WHERE id = #{id} AND status = #{expected} AND revision = #{revision}")
     int transition(@Param("id") Long id, @Param("revision") long revision,

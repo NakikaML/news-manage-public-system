@@ -32,9 +32,13 @@
                 <input type="hidden" name="revision" th:value="${news.revision}">
                 <button class="btn btn-primary" name="status" value="PENDING">提交审核</button>
             </form>
-            <form th:if="${reviewAdmin and news.status == 'PUBLISHED'}" method="post" th:action="@{/news/status/{id}(id=${news.id})}">
+            <form th:if="${reviewAdmin and news.status == 'PUBLISHED'}" method="post" th:action="@{/news/ban/{id}(id=${news.id})}">
                 <input type="hidden" name="revision" th:value="${news.revision}">
-                <button class="btn" name="status" value="BANNED">禁止新闻</button>
+                <button class="btn" type="submit">禁止新闻</button>
+            </form>
+            <form th:if="${reviewAdmin and news.status == 'BANNED'}" method="post" th:action="@{/news/unban/{id}(id=${news.id})}">
+                <input type="hidden" name="revision" th:value="${news.revision}">
+                <button class="btn btn-primary" type="submit">取消禁止</button>
             </form>
         </div>
         <form class="form-card" th:if="${reviewAdmin and news.status == 'PENDING'}" method="post"
@@ -50,7 +54,7 @@
         <section th:if="${newsStaff and !#lists.isEmpty(history)}">
             <h3>审核记录</h3>
             <div th:each="item : ${history}">
-                <strong th:text="${item.result() == 'PUBLISHED' ? '通过并发布' : '退回修改'}"></strong>
+                <strong th:text="${item.result() == 'PUBLISHED' ? '通过并发布' : (item.result() == 'BANNED' ? '禁止发布' : '退回修改')}"></strong>
                 <span th:text="${item.reviewer()}"></span>
                 <time th:text="${#temporals.format(item.reviewedAt(), 'yyyy-MM-dd HH:mm')}"></time>
                 <p th:text="${item.reason()}"></p>
