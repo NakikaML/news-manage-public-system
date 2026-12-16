@@ -2,7 +2,6 @@
 
 本项目以课程提供的 `news-manage-public-system-main.zip` 为初始框架，在其 Spring Security 账号登录、新闻增加与修改功能的基础上，完成了新闻审核发布、新闻禁止、新闻评论、新闻搜索、前台展示、新闻分栏与声明式事务管理。系统采用 B/S 架构，适合作为 Java Web / Spring Boot 课程设计或综合实践项目。
 
-> 课程设计报告：`../docs/新闻管理与发布系统课程设计报告.docx` / `.pdf`；运行截图：`../docs/screenshots/`；图表：`../docs/figures/`。
 
 ## 一、技术栈与指标对应
 
@@ -13,7 +12,7 @@
 | （c）Spring Boot 框架 | Spring Boot 4.0.8、Java 17、Maven；使用 Spring MVC、Spring Security、Spring 事务、MyBatis |
 | （d）事务管理 | `@Transactional` 声明式事务；审核、禁止、评论计数、栏目改名等操作保证原子性；含回滚测试 |
 
-其他组件：Thymeleaf 3、MyBatis 4（MyBatis-Spring-Boot-Starter 4.0.1）、Spring Security 7（BCrypt 密码、CSRF、角色访问控制）、Jakarta Bean Validation、H2（本地无 MySQL 时备用）。
+其他组件：Thymeleaf 3、MyBatis 4（MyBatis-Spring-Boot-Starter 4.0.1）、Spring Security 7（BCrypt 密码、CSRF、角色访问控制、OAuth2 Client 第三方登录）、Jakarta Bean Validation、H2（本地无 MySQL 时备用）。
 
 ## 二、功能清单
 
@@ -183,11 +182,19 @@ mvn test
 
 系统已在 **MySQL 8.0** 环境下启动并验证（可使用 `SHOW TABLES`、`SELECT` 查看 `sys_user`、`news`、`news_comment` 等表与演示数据）。
 
-## 十、演示数据与页面截图
+## 十、演示数据
 
-`docs/screenshots/` 中提供首页、新闻详情与评论、搜索结果、采编工作台、后台审核、新闻管理、评论管理、栏目管理等运行截图。截图中的新闻、评论均为课程演示用虚构内容。
+演示数据由 `DataSeeder` 在首次启动时写入，包含 4 个账号、6 个栏目、15 篇演示新闻、6 条评论和搜索日志。演示新闻、评论均为课程演示用虚构内容。
 
-## 十一、开发提示
+## 十一、第三方登录说明
+
+- 系统基于 Spring Security OAuth2 Client 提供第三方登录与账号绑定能力，当前内置演示用 OAuth2 Provider（`OAuth2Config` + `DemoOAuth2Controller`），模拟第三方平台的授权、令牌与用户信息接口。
+- 登录页提供“第三方账号登录（演示）”入口（`/oauth2/authorization/demo`）；未绑定过系统用户的第三方账号首次登录会自动创建系统用户并绑定。
+- 账号密码登录后在顶部“账号中心”（`/account`）可查看、绑定、解绑第三方账号（`/oauth2/bind/demo`）。
+- 演示 Provider 仅用于本地课程演示；接入真实微信 / QQ / 支付宝时，在 `application.yml` 中配置 `spring.security.oauth2.client.registration.*` 的真实平台参数，并移除或禁用演示 Provider 与 `DemoOAuth2Controller`。
+- 相关表：`social_account`（第三方账号绑定），已包含在 `schema.sql`、`mysql/schema-mysql.sql` 和 `sql/news_system.sql` 中。
+
+## 十二、开发提示
 
 - 应用默认连接 MySQL；没有 MySQL 时使用 `h2` profile。
 - 演示数据只在数据库为空时写入；数据库已有数据时会跳过，避免覆盖。

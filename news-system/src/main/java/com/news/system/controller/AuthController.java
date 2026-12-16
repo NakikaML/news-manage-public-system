@@ -33,6 +33,7 @@ public class AuthController {
     public String loginPage(@RequestParam(required = false) String error,
                             @RequestParam(required = false) String logout,
                             @RequestParam(required = false) String registered,
+                            @RequestParam(required = false) String oauth2error,
                             @RequestParam(required = false) String redirect,
                             HttpSession session, Model model) {
         LoginUser current = (LoginUser) session.getAttribute(SessionKeys.CURRENT_USER);
@@ -47,6 +48,9 @@ public class AuthController {
         }
         if (registered != null) {
             model.addAttribute("message", "注册成功，请使用新账号登录");
+        }
+        if (oauth2error != null) {
+            model.addAttribute("error", "第三方账号登录失败，请重试");
         }
         model.addAttribute("redirect", redirect);
         return "auth/login";

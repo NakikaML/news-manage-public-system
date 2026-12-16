@@ -80,3 +80,16 @@ CREATE TABLE IF NOT EXISTS search_log (
 );
 
 CREATE INDEX IF NOT EXISTS idx_search_log_created ON search_log(created_at);
+
+-- 第三方账号绑定表（OAuth2 登录 / 账号绑定）
+CREATE TABLE IF NOT EXISTS social_account (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    user_id BIGINT NOT NULL,
+    provider VARCHAR(30) NOT NULL,
+    provider_user_id VARCHAR(100) NOT NULL,
+    provider_username VARCHAR(100),
+    provider_avatar VARCHAR(300),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT uk_social_provider UNIQUE (provider, provider_user_id),
+    CONSTRAINT fk_social_user FOREIGN KEY (user_id) REFERENCES sys_user(id)
+);

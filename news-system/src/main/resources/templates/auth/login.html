@@ -54,6 +54,16 @@
                 <button type="submit" class="btn btn-primary btn-block">登录</button>
             </form>
 
+            <div class="social-login-section">
+                <p class="auth-demo-note">或使用第三方账号登录</p>
+                <div class="social-login">
+                    <a class="btn btn-block social-btn" th:href="@{/oauth2/authorization/demo}">第三方账号登录（演示）</a>
+                    <a class="btn btn-block social-btn disabled" href="javascript:;" title="接入真实平台后启用">微信登录（待接入）</a>
+                    <a class="btn btn-block social-btn disabled" href="javascript:;" title="接入真实平台后启用">QQ 登录（待接入）</a>
+                </div>
+                <p class="auth-demo-note">首次使用第三方登录会自动创建系统用户并绑定；登录后可在“账号中心”绑定/解绑第三方账号。</p>
+            </div>
+
             <p class="auth-switch">还没有账号？<a th:href="@{/register}">注册读者账号</a></p>
             <p class="auth-demo-note">课程演示账号：admin / admin123，editor / editor123，user / user123</p>
         </div>

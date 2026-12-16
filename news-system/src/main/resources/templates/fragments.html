@@ -26,6 +26,7 @@
                     </span>
                     <a th:if="${session.currentUser.isAdmin()}" th:href="@{/admin}">管理后台</a>
                     <a th:if="${session.currentUser.isEditor()}" th:href="@{/editor/news}">采编工作台</a>
+                    <a th:href="@{/account}">账号中心</a>
                     <form th:action="@{/logout}" method="post" class="inline-form">
                         <input th:replace="~{fragments :: csrf}">
                         <button type="submit" class="link-button">退出</button>

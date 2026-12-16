@@ -42,10 +42,15 @@
             <artifactId>spring-boot-starter-validation</artifactId>
         </dependency>
 
-        <!-- Spring Security：账号登录、BCrypt 密码与角色访问控制 -->
+        <!-- Spring Security：账号登录、BCrypt 密码、角色访问控制与 OAuth2 第三方登录 -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-security</artifactId>
+        </dependency>
+        <!-- OAuth2 Client：微信 / QQ / 演示第三方账号登录与绑定 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-oauth2-client</artifactId>
         </dependency>
 
         <!-- 数据访问：JDBC + MyBatis -->
