@@ -22,21 +22,37 @@ public interface NewsMapper {
     int insert(News news);
 
     @Update("UPDATE news SET title = #{title}, category = #{category}, author = #{author}, summary = #{summary}, " +
-            "content = #{content}, status = #{status}, top = #{top}, updated_at = #{updatedAt} WHERE id = #{id}")
+            "content = #{content}, status = #{status}, top = #{top}, updated_at = #{updatedAt}, revision = revision + 1 " +
+            "WHERE id = #{id} AND revision = #{revision} AND status IN ('DRAFT', 'PUBLISHED')")
     int update(News news);
 
-    @Select("SELECT id, title, category, author, summary, content, status, top, " +
+    @Select("SELECT id, title, category, author, summary, content, status, top, revision, " +
             "created_at AS createdAt, updated_at AS updatedAt FROM news WHERE id = #{id}")
     News selectById(@Param("id") Long id);
 
-    @Select("SELECT id, title, category, author, summary, content, status, top, " +
-            "created_at AS createdAt, updated_at AS updatedAt FROM news ORDER BY top DESC, created_at DESC")
+    @Select("SELECT id, title, category, author, summary, content, status, top, revision, " +
+            "created_at AS createdAt, updated_at AS updatedAt FROM news WHERE status = 'PUBLISHED' ORDER BY top DESC, updated_at DESC, id DESC")
     List<News> selectAll();
 
-    @Select("SELECT id, title, category, author, summary, content, status, top, " +
-            "created_at AS createdAt, updated_at AS updatedAt FROM news ORDER BY top DESC, created_at DESC LIMIT #{limit}")
+    @Select("SELECT id, title, category, author, summary, content, status, top, revision, " +
+            "created_at AS createdAt, updated_at AS updatedAt FROM news WHERE status = 'PUBLISHED' ORDER BY top DESC, updated_at DESC, id DESC LIMIT #{limit}")
     List<News> selectLatest(@Param("limit") int limit);
 
-    @Update("UPDATE news SET status = #{status}, updated_at = #{updatedAt} WHERE id = #{id}")
-    int updateStatus(News news);
+    @Select("SELECT * FROM news WHERE status = #{status} ORDER BY updated_at, id")
+    List<News> queue(@Param("status") String status);
+
+    @Update("UPDATE news SET status = #{target}, updated_at = CURRENT_TIMESTAMP, revision = revision + 1 " +
+            "WHERE id = #{id} AND status = #{expected} AND revision = #{revision}")
+    int transition(@Param("id") Long id, @Param("revision") long revision,
+                   @Param("expected") String expected, @Param("target") String target);
+
+    @Insert("INSERT INTO news_review(news_id, revision, reviewer, result, reason, reviewed_at) " +
+            "VALUES(#{id}, #{revision}, #{reviewer}, #{result}, #{reason}, CURRENT_TIMESTAMP)")
+    int logReview(@Param("id") Long id, @Param("revision") long revision, @Param("reviewer") String reviewer,
+                  @Param("result") String result, @Param("reason") String reason);
+
+    @Select("SELECT reviewer, result, reason, reviewed_at FROM news_review WHERE news_id = #{id} ORDER BY id DESC")
+    List<Review> history(@Param("id") Long id);
+
+    record Review(String reviewer, String result, String reason, java.time.LocalDateTime reviewedAt) {}
 }

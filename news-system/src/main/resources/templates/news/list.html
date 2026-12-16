@@ -7,7 +7,7 @@
 <main class="container">
     <div class="page-head">
         <h1>新闻列表</h1>
-        <a class="btn btn-primary" th:href="@{/news/add}">+ 新增新闻</a>
+        <a th:if="${newsStaff}" class="btn btn-primary" th:href="@{/news/add}">+ 新增新闻</a>
     </div>
 
     <div class="category-tabs">
@@ -40,7 +40,7 @@
             <td th:text="${#temporals.format(n.updatedAt, 'yyyy-MM-dd HH:mm')}">时间</td>
             <td class="actions">
                 <a class="link" th:href="@{/news/{id}(id=${n.id})}">查看</a>
-                <a class="link" th:href="@{/news/edit/{id}(id=${n.id})}">修改</a>
+                <a th:if="${newsStaff}" class="link" th:href="@{/news/edit/{id}(id=${n.id})}">修改</a>
             </td>
         </tr>
         </tbody>

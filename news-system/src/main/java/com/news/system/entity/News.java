@@ -38,6 +38,11 @@ public class News {
     /** 状态：DRAFT 草稿 / PENDING 待审核 / PUBLISHED 已发布 / BANNED 已禁止 */
     private String status;
 
+    private Long revision;
+
+    public Long getRevision() { return revision; }
+    public void setRevision(Long revision) { this.revision = revision; }
+
     /** 是否置顶 */
     private Boolean top;
 

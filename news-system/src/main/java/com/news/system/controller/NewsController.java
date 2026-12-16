@@ -32,6 +32,22 @@ public class NewsController {
         this.newsService = newsService;
     }
 
+    @ModelAttribute
+    public void roles(org.springframework.security.core.Authentication auth, Model model) {
+        boolean admin = auth != null && auth.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+        model.addAttribute("reviewAdmin", admin);
+        model.addAttribute("newsStaff", admin || auth != null && auth.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_EDITOR")));
+    }
+
+    @GetMapping("/news/review")
+    public String review(@RequestParam(defaultValue = "PENDING") String status, Model model) {
+        model.addAttribute("newsList", newsService.queue(status));
+        model.addAttribute("queueStatus", status);
+        return "news/review";
+    }
+
     /** 首页：热点新闻 + 新闻分栏 */
     @GetMapping({"", "/", "/home"})
     public String home(Model model) {
@@ -56,6 +72,11 @@ public class NewsController {
         News news = newsService.getById(id);
         if (news == null) {
             throw new IllegalArgumentException("新闻不存在，编号：" + id);
+        }
+        if (Boolean.TRUE.equals(model.getAttribute("newsStaff"))) {
+            model.addAttribute("history", newsService.history(id));
+        } else if (!"PUBLISHED".equals(news.getStatus())) {
+            throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.NOT_FOUND);
         }
         model.addAttribute("news", news);
         return "news/detail";
@@ -95,6 +116,8 @@ public class NewsController {
         if (news == null) {
             throw new IllegalArgumentException("新闻不存在，无法修改，编号：" + id);
         }
+        if ("PENDING".equals(news.getStatus()) || "BANNED".equals(news.getStatus()))
+            throw new IllegalArgumentException("待审核或已禁止的新闻不能修改");
         model.addAttribute("news", news);
         model.addAttribute("categories", CATEGORIES);
         model.addAttribute("formAction", "/news/edit/" + id);
@@ -121,8 +144,9 @@ public class NewsController {
     /** 调整新闻状态（草稿/待审核/已发布/已禁止） */
     @PostMapping("/news/status/{id}")
     public String changeStatus(@PathVariable Long id, @RequestParam String status,
+                               @RequestParam long revision, @RequestParam(required = false) String reason,
                                RedirectAttributes redirectAttributes) {
-        newsService.changeStatus(id, status);
+        newsService.changeStatus(id, revision, status, reason);
         redirectAttributes.addFlashAttribute("success", "状态已更新为：" + statusName(status));
         return "redirect:/news/" + id;
     }

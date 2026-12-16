@@ -11,6 +11,8 @@
     </div>
 
     <form class="form-card" th:action="${formAction}" th:object="${news}" method="post">
+        <input type="hidden" th:field="*{revision}">
+        <p class="muted">保存为草稿或提交审核后，稿件将在审核通过后公开。修改已发布新闻会暂时撤下原文。</p>
         <div class="form-row">
             <label for="title">标题 <span class="required">*</span></label>
             <input type="text" id="title" name="title" th:value="${news.title}" maxlength="200"
@@ -42,8 +44,6 @@
                 <select id="status" name="status">
                     <option value="DRAFT" th:selected="${news.status == null or news.status == 'DRAFT'}">草稿</option>
                     <option value="PENDING" th:selected="${news.status == 'PENDING'}">待审核</option>
-                    <option value="PUBLISHED" th:selected="${news.status == 'PUBLISHED'}">已发布</option>
-                    <option value="BANNED" th:selected="${news.status == 'BANNED'}">已禁止</option>
                 </select>
             </div>
             <div class="checkbox-row">
