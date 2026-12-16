@@ -25,17 +25,37 @@
 
         <div class="detail-actions">
             <a class="btn" th:href="@{/news/list}">返回列表</a>
-            <a class="btn btn-primary" th:href="@{/news/edit/{id}(id=${news.id})}">修改新闻</a>
-            <form th:action="@{/news/status/{id}(id=${news.id})}" method="post" class="status-form">
-                <select name="status">
-                    <option value="DRAFT" th:selected="${news.status == 'DRAFT'}">草稿</option>
-                    <option value="PENDING" th:selected="${news.status == 'PENDING'}">待审核</option>
-                    <option value="PUBLISHED" th:selected="${news.status == 'PUBLISHED'}">已发布</option>
-                    <option value="BANNED" th:selected="${news.status == 'BANNED'}">已禁止</option>
-                </select>
-                <button type="submit" class="btn">更新状态</button>
+            <a class="btn" th:if="${newsStaff}" th:href="@{/news/review}">稿件审核</a>
+            <a class="btn" th:if="${newsStaff and (news.status == 'DRAFT' or news.status == 'PUBLISHED')}"
+               th:href="@{/news/edit/{id}(id=${news.id})}">修改新闻</a>
+            <form th:if="${newsStaff and news.status == 'DRAFT'}" method="post" th:action="@{/news/status/{id}(id=${news.id})}">
+                <input type="hidden" name="revision" th:value="${news.revision}">
+                <button class="btn btn-primary" name="status" value="PENDING">提交审核</button>
+            </form>
+            <form th:if="${reviewAdmin and news.status == 'PUBLISHED'}" method="post" th:action="@{/news/status/{id}(id=${news.id})}">
+                <input type="hidden" name="revision" th:value="${news.revision}">
+                <button class="btn" name="status" value="BANNED">禁止新闻</button>
             </form>
         </div>
+        <form class="form-card" th:if="${reviewAdmin and news.status == 'PENDING'}" method="post"
+              th:action="@{/news/status/{id}(id=${news.id})}">
+            <input type="hidden" name="revision" th:value="${news.revision}">
+            <div class="form-row">
+                <label for="reason">审核意见（退回时必填）</label>
+                <textarea name="reason" id="reason" rows="3" required maxlength="500"></textarea>
+            </div>
+            <button class="btn btn-primary" name="status" value="PUBLISHED" formnovalidate>通过并发布</button>
+            <button class="btn" name="status" value="DRAFT">退回修改</button>
+        </form>
+        <section th:if="${newsStaff and !#lists.isEmpty(history)}">
+            <h3>审核记录</h3>
+            <div th:each="item : ${history}">
+                <strong th:text="${item.result() == 'PUBLISHED' ? '通过并发布' : '退回修改'}"></strong>
+                <span th:text="${item.reviewer()}"></span>
+                <time th:text="${#temporals.format(item.reviewedAt(), 'yyyy-MM-dd HH:mm')}"></time>
+                <p th:text="${item.reason()}"></p>
+            </div>
+        </section>
     </article>
 </main>
 
