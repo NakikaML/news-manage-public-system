@@ -1,4 +1,4 @@
-# 潮闻 · 新闻管理与发布系统（Spring Boot + MVC + MySQL）
+﻿# 潮闻 · 新闻管理与发布系统（Spring Boot + MVC + MySQL）
 
 本项目以课程提供的 `news-manage-public-system-main.zip` 为初始框架，在其 Spring Security 账号登录、新闻增加与修改功能的基础上，完成了新闻审核发布、新闻禁止、新闻评论、新闻搜索、前台展示、新闻分栏与声明式事务管理。系统采用 B/S 架构，适合作为 Java Web / Spring Boot 课程设计或综合实践项目。
 
@@ -44,7 +44,7 @@
    - Main class：`com.news.system.NewsSystemApplication`
    - Use classpath of module：`news-system`
    - Active profiles：留空即可（默认使用 H2 内存数据库）；需要使用 MySQL 时填写 `mysql`。
-4. 启动后访问 <http://localhost:8080>。首次启动会自动建表并写入演示数据（`app.seed.enabled=true`）。
+4. 启动后访问 <http://localhost:8080>。首次启动会自动执行建表脚本与演示数据脚本 `data.sql`（用户、栏目、新闻、评论、审计日志等）。
 5. 如需使用 MySQL 8：配置 `DB_URL`（默认 `jdbc:mysql://localhost:3306/news_db`）、`DB_USERNAME`（默认 `root`）、`DB_PASSWORD`（默认 `123456`），并将 Active profiles 设为 `mysql`（或命令行加 `--spring.profiles.active=mysql`）。
 
 ### 命令行运行
@@ -98,7 +98,7 @@ MySQL 核心表：
 | `news_audit` | 新闻审核/修改/禁止审计日志 |
 | `search_log` | 搜索关键词日志，用于统计热门搜索 |
 
-初始数据使用 `DataSeeder` 写入，包含 4 个账号、6 个栏目、15 篇演示新闻、6 条评论和搜索日志。演示新闻均为课程演示用虚构内容。
+初始数据使用 `src/main/resources/data.sql` 写入，包含 4 个账号、6 个栏目、15 篇演示新闻、6 条评论和搜索日志。演示新闻均为课程演示用虚构内容。
 
 ## 六、主要访问地址
 
@@ -179,7 +179,7 @@ mvn test
 
 ## 十、演示数据
 
-演示数据由 `DataSeeder` 在首次启动时写入，包含 4 个账号、6 个栏目、15 篇演示新闻、6 条评论和搜索日志。演示新闻、评论均为课程演示用虚构内容。
+演示数据由数据库初始化脚本 `src/main/resources/data.sql` 在应用启动时写入（通过 `spring.sql.init.data-locations` 配置），包含 4 个账号、6 个栏目、15 篇演示新闻、6 条评论、审核审计日志与搜索日志。演示新闻、评论均为课程演示用虚构内容；如需替换演示内容可直接编辑该 SQL 脚本。
 
 ## 十一、第三方登录说明
 
@@ -192,6 +192,6 @@ mvn test
 ## 十二、开发提示
 
 - 应用默认使用 H2 内存数据库一键启动；需要持久化数据时使用 `mysql` profile 连接 MySQL 8。
-- 演示数据只在数据库为空时写入；数据库已有数据时会跳过，避免覆盖。
+- 演示数据由 `data.sql` 在启动时幂等写入（H2 的 `MERGE` 语句），也可通过 `spring.sql.init.mode=never` 关闭。
 - 静态资源、页面样式与 JS 均放在项目内，不依赖外部 CDN。
 - 若修改了代码，建议执行 `mvn clean test` 后再打包，避免旧的编译资源残留。

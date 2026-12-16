@@ -1,4 +1,4 @@
-server:
+﻿server:
   port: 8080
   servlet:
     session:
@@ -26,6 +26,7 @@ spring:
     init:
       mode: always
       schema-locations: classpath:schema.sql
+      data-locations: classpath:data.sql
       encoding: UTF-8
   thymeleaf:
     cache: false
@@ -70,6 +71,7 @@ spring:
     init:
       mode: always
       schema-locations: classpath:mysql/schema-mysql.sql
+      data-locations: classpath:data.sql
       encoding: UTF-8
   h2:
     console:

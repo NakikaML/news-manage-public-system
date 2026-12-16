@@ -8,6 +8,7 @@ spring:
     init:
       mode: always
       schema-locations: classpath:schema.sql
+      data-locations: classpath:data.sql
       encoding: UTF-8
   h2:
     console:
