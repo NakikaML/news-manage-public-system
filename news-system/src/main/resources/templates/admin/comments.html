@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{admin/fragments :: head('评论管理')}"></head>
+<body class="admin-body">
+<div th:replace="~{admin/fragments :: sidebar('comments')}"></div>
+
+<div class="admin-main">
+    <header th:replace="~{admin/fragments :: topbar}"></header>
+    <main class="admin-content">
+        <div th:replace="~{admin/fragments :: flash}"></div>
+
+        <div class="admin-page-intro">
+            <div>
+                <p>评论采用逻辑删除：取消后不再在新闻详情页展示，记录仍会保留在后台，评论数会同步减少。</p>
+            </div>
+            <div class="intro-badge">共 <strong th:text="${pageData.total}">0</strong> 条记录</div>
+        </div>
+
+        <section class="panel table-panel">
+            <header class="panel-head">
+                <div>
+                    <span class="admin-kicker">COMMENTS</span>
+                    <h3>评论记录 <small>按发表时间倒序</small></h3>
+                </div>
+            </header>
+
+            <div class="table-scroll" th:if="${!#lists.isEmpty(pageData.content)}">
+                <table class="admin-table">
+                    <thead>
+                    <tr>
+                        <th style="width:60px">编号</th>
+                        <th>评论内容</th>
+                        <th style="width:130px">评论者</th>
+                        <th style="width:200px">所属新闻</th>
+                        <th style="width:140px">发表时间</th>
+                        <th style="width:100px">状态</th>
+                        <th style="width:90px">操作</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="c : ${pageData.content}" th:classappend="${c.deleted ? 'row-muted' : ''}">
+                        <td class="muted-cell" th:text="${c.id}">1</td>
+                        <td class="comment-cell" th:text="${c.content}">评论内容</td>
+                        <td>
+                            <div th:text="${c.displayName}">读者</div>
+                            <div class="table-sub" th:text="'@' + ${c.username}">@reader</div>
+                        </td>
+                        <td>
+                            <a class="table-title" th:href="@{/news/{id}(id=${c.newsId})}" th:text="${c.newsTitle}">新闻标题</a>
+                        </td>
+                        <td th:text="${#temporals.format(c.createdAt, 'yyyy-MM-dd HH:mm')}">时间</td>
+                        <td>
+                            <span class="status-badge" th:classappend="${c.deleted ? 'DRAFT' : 'PUBLISHED'}"
+                                  th:text="${c.deleted ? '已取消' : '展示中'}">状态</span>
+                        </td>
+                        <td>
+                            <form th:if="${!c.deleted}"
+                                  th:action="@{/admin/comments/{id}/delete(id=${c.id})}" method="post"
+                                  onsubmit="return confirm('确认取消这条评论吗？');">
+                                <input th:replace="~{admin/fragments :: csrf}">
+                                <button type="submit" class="link-button danger-link">取消评论</button>
+                            </form>
+                            <span class="muted-cell" th:if="${c.deleted}">—</span>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="panel-empty" th:if="${#lists.isEmpty(pageData.content)}">
+                <strong>还没有评论记录</strong>
+                <p>读者在新闻详情页发表评论后，会出现在这里。</p>
+            </div>
+
+            <nav class="pagination admin-pagination" th:if="${pageData.totalPages > 1}" aria-label="评论分页">
+                <a th:if="${pageData.hasPrevious}" class="page-link"
+                   th:href="@{/admin/comments(page=${pageData.previousPage})}">← 上一页</a>
+                <span th:if="${!pageData.hasPrevious}" class="page-link disabled">← 上一页</span>
+                <span class="page-info" th:text="'第 ' + ${pageData.page} + ' / ' + ${pageData.totalPages} + ' 页'">分页</span>
+                <a th:if="${pageData.hasNext}" class="page-link"
+                   th:href="@{/admin/comments(page=${pageData.nextPage})}">下一页 →</a>
+                <span th:if="${!pageData.hasNext}" class="page-link disabled">下一页 →</span>
+            </nav>
+        </section>
+    </main>
+</div>
+<script th:src="@{/js/app.js}" defer></script>
+</body>
+</html>

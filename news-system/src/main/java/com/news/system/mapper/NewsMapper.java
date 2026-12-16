@@ -1,74 +1,76 @@
 package com.news.system.mapper;
 
+import com.news.system.common.NewsStatus;
 import com.news.system.entity.News;
-import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Mapper;
-import org.apache.ibatis.annotations.Options;
 import org.apache.ibatis.annotations.Param;
-import org.apache.ibatis.annotations.Select;
-import org.apache.ibatis.annotations.Update;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 /**
- * 新闻数据访问接口
- * @author Bestchickenman
+ * 新闻数据访问接口。SQL 主体集中在 mapper/NewsMapper.xml 中，
+ * 便于维护动态条件、排序以及工作流中的条件更新。
  */
 @Mapper
 public interface NewsMapper {
 
-    @Insert("INSERT INTO news(title, category, author, summary, content, status, top, created_at, updated_at) " +
-            "VALUES(#{title}, #{category}, #{author}, #{summary}, #{content}, #{status}, #{top}, #{createdAt}, #{updatedAt})")
-    @Options(useGeneratedKeys = true, keyProperty = "id")
     int insert(News news);
 
-    @Update("UPDATE news SET title = #{title}, category = #{category}, author = #{author}, summary = #{summary}, " +
-            "content = #{content}, status = #{status}, top = #{top}, updated_at = #{updatedAt}, revision = revision + 1 " +
-            "WHERE id = #{id} AND revision = #{revision} AND status IN ('DRAFT', 'PUBLISHED')")
     int update(News news);
 
-    @Select("SELECT id, title, category, author, summary, content, status, top, revision, " +
-            "created_at AS createdAt, updated_at AS updatedAt FROM news WHERE id = #{id}")
     News selectById(@Param("id") Long id);
 
-    @Select("SELECT id, title, category, author, summary, content, status, top, revision, " +
-            "created_at AS createdAt, updated_at AS updatedAt FROM news WHERE status = 'PUBLISHED' ORDER BY top DESC, updated_at DESC, id DESC")
-    List<News> selectAll();
+    int submit(@Param("id") Long id, @Param("operatorId") Long operatorId, @Param("now") LocalDateTime now);
 
-    @Select("SELECT id, title, category, author, summary, content, status, top, revision, " +
-            "created_at AS createdAt, updated_at AS updatedAt FROM news WHERE status = 'PUBLISHED' ORDER BY top DESC, updated_at DESC, id DESC LIMIT #{limit}")
-    List<News> selectLatest(@Param("limit") int limit);
+    int approve(@Param("id") Long id, @Param("operatorId") Long operatorId, @Param("now") LocalDateTime now);
 
-    @Select("SELECT * FROM news WHERE status = #{status} ORDER BY updated_at, id")
-    List<News> queue(@Param("status") String status);
+    int reject(@Param("id") Long id, @Param("operatorId") Long operatorId, @Param("now") LocalDateTime now);
 
-    /** 已禁止的新闻列表（管理员/编辑查看） */
-    @Select("SELECT id, title, category, author, summary, content, status, top, revision, " +
-            "created_at AS createdAt, updated_at AS updatedAt FROM news WHERE status = 'BANNED' ORDER BY updated_at DESC, id DESC")
-    List<News> selectBanned();
+    int ban(@Param("id") Long id, @Param("operatorId") Long operatorId,
+            @Param("reason") String reason, @Param("now") LocalDateTime now);
 
-    /** 禁止新闻：已发布 -> 已禁止（带版本号乐观锁） */
-    @Update("UPDATE news SET status = 'BANNED', updated_at = CURRENT_TIMESTAMP, revision = revision + 1 " +
-            "WHERE id = #{id} AND status = 'PUBLISHED' AND revision = #{revision}")
-    int banNews(@Param("id") Long id, @Param("revision") long revision);
+    int unban(@Param("id") Long id, @Param("operatorId") Long operatorId, @Param("now") LocalDateTime now);
 
-    /** 取消禁止：已禁止 -> 已发布（带版本号乐观锁） */
-    @Update("UPDATE news SET status = 'PUBLISHED', updated_at = CURRENT_TIMESTAMP, revision = revision + 1 " +
-            "WHERE id = #{id} AND status = 'BANNED' AND revision = #{revision}")
-    int unbanNews(@Param("id") Long id, @Param("revision") long revision);
+    int incrementViews(@Param("id") Long id);
 
-    @Update("UPDATE news SET status = #{target}, updated_at = CURRENT_TIMESTAMP, revision = revision + 1 " +
-            "WHERE id = #{id} AND status = #{expected} AND revision = #{revision}")
-    int transition(@Param("id") Long id, @Param("revision") long revision,
-                   @Param("expected") String expected, @Param("target") String target);
+    int incrementCommentCount(@Param("id") Long id);
 
-    @Insert("INSERT INTO news_review(news_id, revision, reviewer, result, reason, reviewed_at) " +
-            "VALUES(#{id}, #{revision}, #{reviewer}, #{result}, #{reason}, CURRENT_TIMESTAMP)")
-    int logReview(@Param("id") Long id, @Param("revision") long revision, @Param("reviewer") String reviewer,
-                  @Param("result") String result, @Param("reason") String reason);
+    int decrementCommentCount(@Param("id") Long id);
 
-    @Select("SELECT reviewer, result, reason, reviewed_at FROM news_review WHERE news_id = #{id} ORDER BY id DESC")
-    List<Review> history(@Param("id") Long id);
+    long countAll();
 
-    record Review(String reviewer, String result, String reason, java.time.LocalDateTime reviewedAt) {}
+    long countByStatus(@Param("status") NewsStatus status);
+
+    long countByCategory(@Param("category") String category);
+
+    long countPublished(@Param("category") String category);
+
+    List<News> selectLatestPublished(@Param("limit") int limit);
+
+    List<News> selectPublishedList(@Param("category") String category,
+                                   @Param("offset") int offset, @Param("size") int size);
+
+    List<News> selectPublishedByCategory(@Param("category") String category, @Param("limit") int limit);
+
+    List<News> selectRelated(@Param("category") String category, @Param("excludeId") Long excludeId,
+                             @Param("limit") int limit);
+
+    List<News> selectManageList(@Param("status") NewsStatus status, @Param("category") String category,
+                                @Param("keyword") String keyword, @Param("createdBy") Long createdBy,
+                                @Param("offset") int offset, @Param("size") int size);
+
+    long countManageList(@Param("status") NewsStatus status, @Param("category") String category,
+                         @Param("keyword") String keyword, @Param("createdBy") Long createdBy);
+
+    List<News> searchPublished(@Param("terms") List<String> terms, @Param("category") String category,
+                               @Param("start") LocalDateTime start,
+                               @Param("endExclusive") LocalDateTime endExclusive,
+                               @Param("sort") String sort, @Param("offset") int offset, @Param("size") int size);
+
+    long countSearchPublished(@Param("terms") List<String> terms, @Param("category") String category,
+                              @Param("start") LocalDateTime start,
+                              @Param("endExclusive") LocalDateTime endExclusive);
+
+    int updateCategoryName(@Param("oldName") String oldName, @Param("newName") String newName);
 }

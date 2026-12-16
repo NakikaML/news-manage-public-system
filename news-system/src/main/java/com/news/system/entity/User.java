@@ -1,27 +1,23 @@
 package com.news.system.entity;
 
+import com.news.system.common.Role;
+
+import java.time.LocalDateTime;
+
 /**
- * 系统用户实体，对应表 sys_user
+ * 系统用户，对应 sys_user 表。
+ * 密码使用 Spring Security 的 BCryptPasswordEncoder 加密后保存。
  */
 public class User {
 
-    /** 主键 */
     private Long id;
-
-    /** 登录账号 */
     private String username;
-
-    /** 密码（BCrypt 加密后存储） */
+    /** BCrypt 密文。 */
     private String password;
-
-    /** 昵称 */
     private String nickname;
-
-    /** 角色：ADMIN 管理员 / EDITOR 编辑 / USER 普通用户 */
-    private String role;
-
-    /** 是否启用：1 启用 / 0 禁用 */
-    private Integer enabled;
+    private Role role;
+    private Boolean enabled;
+    private LocalDateTime createdAt;
 
     public Long getId() {
         return id;
@@ -55,19 +51,27 @@ public class User {
         this.nickname = nickname;
     }
 
-    public String getRole() {
+    public Role getRole() {
         return role;
     }
 
-    public void setRole(String role) {
+    public void setRole(Role role) {
         this.role = role;
     }
 
-    public Integer getEnabled() {
+    public Boolean getEnabled() {
         return enabled;
     }
 
-    public void setEnabled(Integer enabled) {
+    public void setEnabled(Boolean enabled) {
         this.enabled = enabled;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
     }
 }

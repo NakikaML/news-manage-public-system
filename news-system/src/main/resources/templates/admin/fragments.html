@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${title} + ' · 潮闻采编平台'">潮闻采编平台</title>
+    <link rel="icon" type="image/svg+xml" th:href="@{/images/favicon.svg}">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+</head>
+<body>
+
+<aside th:fragment="sidebar(active)" class="admin-sidebar" id="adminSidebar">
+    <a class="admin-brand" th:href="@{/}">
+        <span class="brand-mark">闻</span>
+        <span class="admin-brand-text">
+            <strong>潮闻</strong>
+            <small>采编平台</small>
+        </span>
+    </a>
+
+    <nav class="admin-nav" aria-label="后台导航">
+        <th:block th:if="${session.currentUser != null and session.currentUser.isAdmin()}">
+            <span class="admin-nav-label">工作台</span>
+            <a th:href="@{/admin}" th:classappend="${active == 'dashboard' ? 'active' : ''}">
+                <span class="nav-glyph">▦</span> 后台概览
+            </a>
+            <a th:href="@{/admin/audit}" th:classappend="${active == 'audit' ? 'active' : ''}">
+                <span class="nav-glyph">✓</span> 审核发布
+            </a>
+            <a th:href="@{/admin/news}" th:classappend="${active == 'news' ? 'active' : ''}">
+                <span class="nav-glyph">▤</span> 新闻管理
+            </a>
+            <span class="admin-nav-label">内容运营</span>
+            <a th:href="@{/admin/comments}" th:classappend="${active == 'comments' ? 'active' : ''}">
+                <span class="nav-glyph">◌</span> 评论管理
+            </a>
+            <a th:href="@{/admin/categories}" th:classappend="${active == 'categories' ? 'active' : ''}">
+                <span class="nav-glyph">◫</span> 栏目管理
+            </a>
+            <span class="admin-nav-label">采编</span>
+            <a th:href="@{/editor/news}" th:classappend="${active == 'editor' ? 'active' : ''}">
+                <span class="nav-glyph">✎</span> 采编工作台
+            </a>
+        </th:block>
+
+        <th:block th:if="${session.currentUser != null and session.currentUser.isEditor()}">
+            <span class="admin-nav-label">采编</span>
+            <a th:href="@{/editor/news}" th:classappend="${active == 'news' ? 'active' : ''}">
+                <span class="nav-glyph">▤</span> 我的稿件
+            </a>
+            <a th:href="@{/editor/news/new}" th:classappend="${active == 'editor-form' ? 'active' : ''}">
+                <span class="nav-glyph">＋</span> 写一篇新闻
+            </a>
+        </th:block>
+    </nav>
+
+    <div class="admin-sidebar-bottom">
+        <a class="admin-site-link" th:href="@{/}" target="_blank" rel="noopener">查看新闻前台 <span>↗</span></a>
+        <div class="admin-user-card">
+            <span class="avatar avatar-dark" th:text="${#strings.substring(session.currentUser.displayName, 0, 1)}">管</span>
+            <div>
+                <strong th:text="${session.currentUser.displayName}">用户</strong>
+                <span th:text="${session.currentUser.roleLabel}">角色</span>
+            </div>
+            <form th:action="@{/logout}" method="post">
+                <input th:replace="~{admin/fragments :: csrf}">
+                <button type="submit" class="admin-logout" title="退出登录">退出</button>
+            </form>
+        </div>
+    </div>
+</aside>
+
+<input th:fragment="csrf" type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+
+<header th:fragment="topbar" class="admin-topbar">
+    <div class="admin-topbar-title">
+        <button type="button" class="admin-menu-toggle" id="adminMenuToggle" aria-label="打开后台导航">☰</button>
+        <div>
+            <span class="admin-kicker" th:text="${pageKicker != null ? pageKicker : 'CONSOLE'}">CONSOLE</span>
+            <h1 th:text="${pageTitle != null ? pageTitle : '采编平台'}">采编平台</h1>
+        </div>
+    </div>
+    <div class="admin-topbar-right">
+        <span class="admin-date" th:text="${todayLabel}">日期</span>
+        <a class="topbar-link" th:href="@{/}" target="_blank" rel="noopener">新闻前台 ↗</a>
+    </div>
+</header>
+
+<div th:fragment="flash" class="flash-stack">
+    <div class="alert alert-success" th:if="${success}" role="status">
+        <span class="alert-mark">✓</span>
+        <span th:text="${success}">操作成功</span>
+    </div>
+    <div class="alert alert-error" th:if="${error}" role="alert">
+        <span class="alert-mark">!</span>
+        <span th:text="${error}">操作失败</span>
+    </div>
+</div>
+
+</body>
+</html>

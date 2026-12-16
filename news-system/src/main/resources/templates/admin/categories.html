@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{admin/fragments :: head('新闻分栏管理')}"></head>
+<body class="admin-body">
+<div th:replace="~{admin/fragments :: sidebar('categories')}"></div>
+
+<div class="admin-main">
+    <header th:replace="~{admin/fragments :: topbar}"></header>
+    <main class="admin-content">
+        <div th:replace="~{admin/fragments :: flash}"></div>
+
+        <div class="admin-page-intro">
+            <div>
+                <p>栏目用于新闻分栏展示。重命名栏目时，系统会在同一事务中同步更新历史新闻的栏目名称；仍有新闻的栏目不能直接删除。</p>
+            </div>
+            <div class="intro-badge">共 <strong th:text="${#lists.size(categories)}">0</strong> 个栏目</div>
+        </div>
+
+        <section class="panel add-category-panel">
+            <header class="panel-head">
+                <div>
+                    <span class="admin-kicker">NEW CHANNEL</span>
+                    <h3>新增栏目</h3>
+                </div>
+            </header>
+            <form th:action="@{/admin/categories}" method="post" class="add-category-form">
+                <input th:replace="~{admin/fragments :: csrf}">
+                <label for="categoryName">栏目名称</label>
+                <input id="categoryName" name="name" type="text" minlength="2" maxlength="20" required
+                       placeholder="例如：财经、生活、国际">
+                <button type="submit" class="btn btn-primary">添加栏目</button>
+            </form>
+        </section>
+
+        <section class="panel table-panel">
+            <header class="panel-head">
+                <div>
+                    <span class="admin-kicker">ALL CHANNELS</span>
+                    <h3>栏目列表</h3>
+                </div>
+            </header>
+
+            <div class="table-scroll" th:if="${!#lists.isEmpty(categories)}">
+                <table class="admin-table category-table">
+                    <thead>
+                    <tr>
+                        <th style="width:70px">排序</th>
+                        <th>栏目名称</th>
+                        <th style="width:130px">新闻数量</th>
+                        <th style="width:140px">创建时间</th>
+                        <th style="width:360px">操作</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="c : ${categories}">
+                        <td class="muted-cell" th:text="${c.sortNo}">1</td>
+                        <td><strong th:text="${c.name}">栏目</strong></td>
+                        <td th:text="${c.newsCount} + ' 篇'">0 篇</td>
+                        <td th:text="${#temporals.format(c.createdAt, 'yyyy-MM-dd')}">时间</td>
+                        <td class="category-actions">
+                            <form th:action="@{/admin/categories/{id}/rename(id=${c.id})}" method="post" class="inline-rename">
+                                <input th:replace="~{admin/fragments :: csrf}">
+                                <label class="sr-only" th:for="'rename-' + ${c.id}">新栏目名称</label>
+                                <input th:id="'rename-' + ${c.id}" name="newName" type="text" minlength="2" maxlength="20"
+                                       th:value="${c.name}" required>
+                                <button type="submit" class="btn btn-small">重命名</button>
+                            </form>
+                            <form th:action="@{/admin/categories/{id}/delete(id=${c.id})}" method="post"
+                                  onsubmit="return confirm('确定删除这个栏目吗？');">
+                                <input th:replace="~{admin/fragments :: csrf}">
+                                <button type="submit" class="btn btn-small btn-danger"
+                                        th:disabled="${c.newsCount > 0}"
+                                        th:title="${c.newsCount > 0 ? '栏目下仍有新闻，不能删除' : '删除栏目'}">删除</button>
+                            </form>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="panel-empty" th:if="${#lists.isEmpty(categories)}">
+                <strong>还没有新闻栏目</strong>
+                <p>先添加一个栏目，再开始发布新闻。</p>
+            </div>
+        </section>
+
+        <section class="panel help-panel category-help">
+            <span class="admin-kicker">NOTES</span>
+            <h3>栏目维护说明</h3>
+            <ul>
+                <li>栏目的排序由系统按照创建顺序维护，前台导航和首页分栏会实时更新。</li>
+                <li>重命名栏目会同步修改所有历史新闻的栏目字段，操作具有事务一致性。</li>
+                <li>如果栏目下还有新闻，系统会阻止删除操作，避免新闻失去栏目归属。</li>
+            </ul>
+        </section>
+    </main>
+</div>
+<script th:src="@{/js/app.js}" defer></script>
+</body>
+</html>

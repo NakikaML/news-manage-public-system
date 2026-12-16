@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('注册')}"></head>
+<body class="auth-body">
+<div class="auth-shell">
+    <section class="auth-brand-panel auth-brand-copy-right">
+        <a class="brand brand-light" th:href="@{/}">
+            <span class="brand-mark">闻</span>
+            <span class="brand-text">
+                <span class="brand-name">潮闻</span>
+                <span class="brand-sub">CHAOWEN NEWS</span>
+            </span>
+        </a>
+        <div class="auth-brand-copy">
+            <span class="auth-kicker">JOIN THE READERS</span>
+            <h1>成为潮闻的<br>一名读者。</h1>
+            <p>注册后可以在新闻下发表评论，与校园里的其他读者交流观点。</p>
+        </div>
+        <div class="auth-quote">
+            <span>“</span>
+            <p>好的新闻让人看见事实，好的讨论让人看见彼此。</p>
+        </div>
+        <p class="auth-panel-foot">潮闻 · 新闻管理与发布系统</p>
+    </section>
+
+    <section class="auth-form-panel">
+        <div class="auth-form-wrap">
+            <a class="auth-back" th:href="@{/}">← 返回新闻首页</a>
+            <span class="section-kicker">CREATE ACCOUNT</span>
+            <h2>注册读者账号</h2>
+            <p class="auth-subtitle">填写基本信息即可加入，注册完成后请使用新账号登录。</p>
+
+            <div class="alert alert-error" th:if="${error}" role="alert">
+                <span class="alert-mark">!</span>
+                <span th:text="${error}">注册失败</span>
+            </div>
+
+            <form class="auth-form" th:action="@{/register}" method="post" th:object="${form}">
+                <input th:replace="~{fragments :: csrf}">
+                <label for="username">用户名</label>
+                <input id="username" type="text" th:field="*{username}" maxlength="20"
+                       autocomplete="username" placeholder="4–20 位字母、数字或下划线">
+                <div class="field-error" th:if="${#fields.hasErrors('username')}" th:errors="*{username}">错误</div>
+
+                <label for="displayName">昵称</label>
+                <input id="displayName" type="text" th:field="*{displayName}" maxlength="20"
+                       autocomplete="nickname" placeholder="在评论中展示的名字">
+                <div class="field-error" th:if="${#fields.hasErrors('displayName')}" th:errors="*{displayName}">错误</div>
+
+                <div class="auth-two-col">
+                    <div>
+                        <label for="password">密码</label>
+                        <input id="password" type="password" th:field="*{password}" maxlength="32"
+                               autocomplete="new-password" placeholder="至少 6 位">
+                        <div class="field-error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}">错误</div>
+                    </div>
+                    <div>
+                        <label for="confirmPassword">确认密码</label>
+                        <input id="confirmPassword" type="password" th:field="*{confirmPassword}" maxlength="32"
+                               autocomplete="new-password" placeholder="再次输入密码">
+                        <div class="field-error" th:if="${#fields.hasErrors('confirmPassword')}"
+                             th:errors="*{confirmPassword}">错误</div>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block">注册账号</button>
+            </form>
+
+            <p class="auth-switch">已经有账号？<a th:href="@{/login}">直接登录</a></p>
+        </div>
+    </section>
+</div>
+</body>
+</html>

@@ -1,57 +1,34 @@
 package com.news.system.entity;
 
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotEmpty;
-import jakarta.validation.constraints.Size;
+import com.news.system.common.NewsStatus;
 
 import java.time.LocalDateTime;
 
 /**
- * 新闻实体，对应表 news
- * @author Bestchickenman
+ * 新闻实体，对应 news 表。
  */
 public class News {
 
-    /** 主键 */
     private Long id;
-
-    /** 标题 */
-    @NotBlank(message = "新闻标题不能为空")
-    @Size(max = 200, message = "新闻标题不能超过200个字符")
     private String title;
-
-    /** 栏目/分类 */
-    @NotEmpty(message = "请选择新闻栏目")
+    /** 栏目名称。栏目字典由 category 表维护，新闻表保存栏目名便于列表检索。 */
     private String category;
-
-    /** 作者 */
-    @Size(max = 50, message = "作者不能超过50个字符")
     private String author;
-
-    /** 摘要 */
-    @Size(max = 500, message = "摘要不能超过500个字符")
     private String summary;
-
-    /** 正文 */
-    @NotBlank(message = "新闻正文不能为空")
     private String content;
-
-    /** 状态：DRAFT 草稿 / PENDING 待审核 / PUBLISHED 已发布 / BANNED 已禁止 */
-    private String status;
-
-    private Long revision;
-
-    public Long getRevision() { return revision; }
-    public void setRevision(Long revision) { this.revision = revision; }
-
-    /** 是否置顶 */
+    private NewsStatus status;
     private Boolean top;
-
-    /** 创建时间 */
+    private Long views;
+    private Integer commentCount;
+    private LocalDateTime publishedAt;
+    private Long createdBy;
+    private Long updatedBy;
+    private String banReason;
     private LocalDateTime createdAt;
-
-    /** 更新时间 */
     private LocalDateTime updatedAt;
+
+    /** 搜索相关度，仅搜索结果映射使用，不落库。 */
+    private Double relevance;
 
     public Long getId() {
         return id;
@@ -101,12 +78,16 @@ public class News {
         this.content = content;
     }
 
-    public String getStatus() {
+    public NewsStatus getStatus() {
         return status;
     }
 
-    public void setStatus(String status) {
+    public void setStatus(NewsStatus status) {
         this.status = status;
+    }
+
+    public String getStatusLabel() {
+        return status == null ? "" : status.getLabel();
     }
 
     public Boolean getTop() {
@@ -115,6 +96,54 @@ public class News {
 
     public void setTop(Boolean top) {
         this.top = top;
+    }
+
+    public Long getViews() {
+        return views;
+    }
+
+    public void setViews(Long views) {
+        this.views = views;
+    }
+
+    public Integer getCommentCount() {
+        return commentCount;
+    }
+
+    public void setCommentCount(Integer commentCount) {
+        this.commentCount = commentCount;
+    }
+
+    public LocalDateTime getPublishedAt() {
+        return publishedAt;
+    }
+
+    public void setPublishedAt(LocalDateTime publishedAt) {
+        this.publishedAt = publishedAt;
+    }
+
+    public Long getCreatedBy() {
+        return createdBy;
+    }
+
+    public void setCreatedBy(Long createdBy) {
+        this.createdBy = createdBy;
+    }
+
+    public Long getUpdatedBy() {
+        return updatedBy;
+    }
+
+    public void setUpdatedBy(Long updatedBy) {
+        this.updatedBy = updatedBy;
+    }
+
+    public String getBanReason() {
+        return banReason;
+    }
+
+    public void setBanReason(String banReason) {
+        this.banReason = banReason;
     }
 
     public LocalDateTime getCreatedAt() {
@@ -131,5 +160,13 @@ public class News {
 
     public void setUpdatedAt(LocalDateTime updatedAt) {
         this.updatedAt = updatedAt;
+    }
+
+    public Double getRelevance() {
+        return relevance;
+    }
+
+    public void setRelevance(Double relevance) {
+        this.relevance = relevance;
     }
 }

@@ -1,0 +1,29 @@
+﻿MySQL 运行验证记录
+生成时间：2026-12-16 15:04:00
+
+
+mysql_version
+8.0.36
+
+数据表：
+Tables_in_news_db
+category
+news
+news_audit
+news_comment
+search_log
+sys_user
+
+数据统计：
+news_count	user_count	comment_count	audit_count	search_log_count
+16	5	7	47	33
+
+端到端测试后新增的新闻与审计记录：
+id	title	status	comment_count
+16	评测流程测试：从采编到发布-1797404613098	PUBLISHED	0
+action	from_status	to_status	remark
+CREATE	NULL	DRAFT	创建新闻草稿
+SUBMIT	DRAFT	PENDING	提交编辑部审核
+APPROVE	PENDING	PUBLISHED	端到端测试：内容核对无误，同意发布
+BAN	PUBLISHED	BANNED	端到端测试：验证禁止与解禁流程
+UNBAN	BANNED	PUBLISHED	解除禁止，恢复发布

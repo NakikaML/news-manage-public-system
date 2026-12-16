@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('新闻搜索')}"></head>
+<body>
+<header th:replace="~{fragments :: siteHeader}"></header>
+
+<main class="page-main">
+    <div class="wrap">
+        <div th:replace="~{fragments :: flash}"></div>
+
+        <section class="search-hero">
+            <span class="section-kicker">SEARCH THE NEWSROOM</span>
+            <h1>找到你想读的那一篇</h1>
+            <p>按关键词、栏目和发布时间组合检索，结果会高亮命中的词项。</p>
+            <form class="search-form" th:action="@{/search}" method="get">
+                <div class="search-main-input">
+                    <label class="sr-only" for="keyword">关键词</label>
+                    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                        <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/>
+                        <path d="M16.5 16.5 21 21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                    <input id="keyword" type="search" name="keyword" maxlength="100"
+                           th:value="${criteria.keyword}" placeholder="输入新闻标题、摘要或正文中的关键词">
+                </div>
+                <div class="search-filters">
+                    <label>
+                        <span>栏目</span>
+                        <select name="category">
+                            <option value="">全部栏目</option>
+                            <option th:each="category : ${categories}" th:value="${category.name}"
+                                    th:text="${category.name}"
+                                    th:selected="${criteria.category == category.name}">栏目</option>
+                        </select>
+                    </label>
+                    <label>
+                        <span>开始日期</span>
+                        <input type="date" name="startDate" th:value="${criteria.startDate}">
+                    </label>
+                    <label>
+                        <span>结束日期</span>
+                        <input type="date" name="endDate" th:value="${criteria.endDate}">
+                    </label>
+                    <label>
+                        <span>排序</span>
+                        <select name="sort">
+                            <option value="RELEVANCE" th:selected="${criteria.sort == 'RELEVANCE' or criteria.sort == null}">按相关度</option>
+                            <option value="LATEST" th:selected="${criteria.sort == 'LATEST'}">最新发布</option>
+                            <option value="OLDEST" th:selected="${criteria.sort == 'OLDEST'}">最早发布</option>
+                        </select>
+                    </label>
+                    <button type="submit" class="btn btn-primary">开始搜索</button>
+                </div>
+            </form>
+        </section>
+
+        <div class="alert alert-error" th:if="${searchError}" role="alert">
+            <span class="alert-mark">!</span>
+            <span th:text="${searchError}">搜索条件有误</span>
+        </div>
+
+        <div class="content-with-aside search-layout">
+            <section class="search-results">
+                <div class="result-summary">
+                    <div>
+                        <span class="section-kicker">RESULTS</span>
+                        <h2 th:if="${criteria.keyword != null and !#strings.isEmpty(criteria.keyword)}">
+                            关于“<span th:text="${criteria.keyword}">关键词</span>”的搜索结果
+                        </h2>
+                        <h2 th:if="${criteria.keyword == null or #strings.isEmpty(criteria.keyword)}">全部已发布新闻</h2>
+                        <p>
+                            共找到 <strong th:text="${result.page.total}">0</strong> 篇新闻
+                            <span th:if="${criteria.category != null and !#strings.isEmpty(criteria.category)}"
+                                  th:text="'，栏目「' + ${criteria.category} + '」'">栏目</span>
+                            <span th:if="${criteria.startDate != null and criteria.endDate != null}"
+                                  th:text="'，时间 ' + ${#temporals.format(criteria.startDate, 'yyyy-MM-dd')} + ' 至 ' + ${#temporals.format(criteria.endDate, 'yyyy-MM-dd')}">时间</span>
+                        </p>
+                        <div class="term-row" th:if="${!#lists.isEmpty(result.terms)}">
+                            <span>命中词项</span>
+                            <span class="term-chip" th:each="term : ${result.terms}" th:text="${term}">词项</span>
+                        </div>
+                    </div>
+                    <a class="clear-search" th:href="@{/search}" th:if="${criteria.keyword != null and !#strings.isEmpty(criteria.keyword) or criteria.category != null and !#strings.isEmpty(criteria.category)}">清空条件</a>
+                </div>
+
+                <div class="search-result-list" th:if="${!#lists.isEmpty(result.page.content)}">
+                    <article class="search-result" th:each="item : ${result.page.content}">
+                        <div class="search-result-meta">
+                            <span class="story-category" th:text="${item.category}">栏目</span>
+                            <span class="story-date" th:if="${item.publishedAt != null}"
+                                  th:text="${#temporals.format(item.publishedAt, 'yyyy年M月d日 HH:mm')}">时间</span>
+                            <span class="story-date" th:text="${item.author != null ? item.author : '潮闻编辑部'}">作者</span>
+                        </div>
+                        <h3><a th:href="@{/news/{id}(id=${item.id})}" th:utext="${item.titleHtml}">新闻标题</a></h3>
+                        <p class="search-summary" th:utext="${item.summaryHtml}">摘要</p>
+                        <div class="search-result-foot">
+                            <span th:text="${item.views} + ' 阅读'">阅读</span>
+                            <span class="meta-dot">·</span>
+                            <span th:text="${item.commentCount} + ' 评论'">评论</span>
+                            <a class="read-more" th:href="@{/news/{id}(id=${item.id})}">阅读全文 →</a>
+                        </div>
+                    </article>
+                </div>
+
+                <div class="empty-state" th:if="${#lists.isEmpty(result.page.content)}">
+                    <span class="empty-kicker">NO RESULTS</span>
+                    <h2>没有找到匹配的新闻</h2>
+                    <p>可以尝试缩短关键词、减少筛选条件，或者换一个说法。</p>
+                    <div class="empty-actions">
+                        <a class="btn btn-primary" th:href="@{/search}">查看全部新闻</a>
+                        <a class="btn btn-ghost" th:href="@{/news/list}">按栏目浏览</a>
+                    </div>
+                </div>
+
+                <nav class="pagination" th:if="${result.page.totalPages > 1}" aria-label="搜索分页">
+                    <a th:if="${result.page.hasPrevious}" class="page-link"
+                       th:href="@{/search(keyword=${criteria.keyword}, category=${criteria.category}, startDate=${criteria.startDate}, endDate=${criteria.endDate}, sort=${criteria.sort}, page=${result.page.previousPage})}">← 上一页</a>
+                    <span th:if="${!result.page.hasPrevious}" class="page-link disabled">← 上一页</span>
+                    <span class="page-info" th:text="'第 ' + ${result.page.page} + ' / ' + ${result.page.totalPages} + ' 页'">分页</span>
+                    <a th:if="${result.page.hasNext}" class="page-link"
+                       th:href="@{/search(keyword=${criteria.keyword}, category=${criteria.category}, startDate=${criteria.startDate}, endDate=${criteria.endDate}, sort=${criteria.sort}, page=${result.page.nextPage})}">下一页 →</a>
+                    <span th:if="${!result.page.hasNext}" class="page-link disabled">下一页 →</span>
+                </nav>
+            </section>
+
+            <aside class="content-aside">
+                <section class="aside-card hot-card">
+                    <div class="aside-heading">
+                        <span class="section-kicker">TRENDING</span>
+                        <h3>热门搜索</h3>
+                    </div>
+                    <ol class="hot-list" th:if="${!#lists.isEmpty(hotKeywords)}">
+                        <li th:each="hot, it : ${hotKeywords}">
+                            <span class="hot-index" th:text="${it.index + 1}">1</span>
+                            <a th:href="@{/search(keyword=${hot.keyword})}" th:text="${hot.keyword}">关键词</a>
+                            <span class="hot-count" th:text="${hot.count} + ' 次'">9 次</span>
+                        </li>
+                    </ol>
+                    <p class="aside-empty" th:if="${#lists.isEmpty(hotKeywords)}">暂时没有热门搜索。</p>
+                </section>
+
+                <section class="aside-card" th:if="${recentSearches != null and !#lists.isEmpty(recentSearches)}">
+                    <div class="aside-heading">
+                        <span class="section-kicker">YOUR HISTORY</span>
+                        <h3>最近搜索</h3>
+                    </div>
+                    <div class="recent-q">
+                        <a th:each="q : ${recentSearches}" th:href="@{/search(keyword=${q})}" th:text="${q}">关键词</a>
+                    </div>
+                </section>
+
+                <section class="aside-card">
+                    <div class="aside-heading">
+                        <span class="section-kicker">CHANNELS</span>
+                        <h3>按栏目查找</h3>
+                    </div>
+                    <ul class="channel-side-list">
+                        <li th:each="category : ${categories}">
+                            <a th:href="@{/search(category=${category.name})}">
+                                <span th:text="${category.name}">栏目</span>
+                                <span class="channel-count">→</span>
+                            </a>
+                        </li>
+                    </ul>
+                </section>
+
+                <section class="aside-card note-card">
+                    <span class="section-kicker">HOW IT WORKS</span>
+                    <h3>搜索说明</h3>
+                    <p>多个关键词用空格分隔，需同时满足；标题、摘要、正文均可命中，标题命中权重最高。</p>
+                </section>
+            </aside>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments :: siteFooter}"></footer>
+<script th:src="@{/js/app.js}" defer></script>
+</body>
+</html>

@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{admin/fragments :: head('工作台概览')}"></head>
+<body class="admin-body">
+<div th:replace="~{admin/fragments :: sidebar('dashboard')}"></div>
+
+<div class="admin-main">
+    <header th:replace="~{admin/fragments :: topbar}"></header>
+    <main class="admin-content">
+        <div th:replace="~{admin/fragments :: flash}"></div>
+
+        <section class="admin-welcome">
+            <div>
+                <span class="admin-kicker">WELCOME BACK</span>
+                <h2>你好，<span th:text="${session.currentUser.displayName}">管理员</span></h2>
+                <p>这里是今天的采编工作概览。待审核稿件需要及时处理，已发布内容的评论与状态也可以随时查看。</p>
+            </div>
+            <div class="admin-welcome-actions">
+                <a class="btn btn-primary" th:href="@{/admin/audit}">处理审核队列</a>
+                <a class="btn btn-ghost" th:href="@{/editor/news/new}">写一篇新闻</a>
+            </div>
+        </section>
+
+        <section class="stat-grid">
+            <article class="stat-card stat-accent">
+                <span class="stat-label">待审核稿件</span>
+                <strong class="stat-number" th:text="${pendingCount}">0</strong>
+                <a class="stat-link" th:href="@{/admin/audit}">进入审核队列 →</a>
+            </article>
+            <article class="stat-card">
+                <span class="stat-label">已发布新闻</span>
+                <strong class="stat-number" th:text="${publishedCount}">0</strong>
+                <a class="stat-link" th:href="@{/admin/news(status='PUBLISHED')}">查看已发布 →</a>
+            </article>
+            <article class="stat-card">
+                <span class="stat-label">已禁止新闻</span>
+                <strong class="stat-number" th:text="${bannedCount}">0</strong>
+                <a class="stat-link" th:href="@{/admin/news(status='BANNED')}">查看禁止记录 →</a>
+            </article>
+            <article class="stat-card">
+                <span class="stat-label">评论记录</span>
+                <strong class="stat-number" th:text="${commentCount}">0</strong>
+                <a class="stat-link" th:href="@{/admin/comments}">管理评论 →</a>
+            </article>
+        </section>
+
+        <section class="mini-stat-row">
+            <div><span>全部稿件</span><strong th:text="${totalNews}">0</strong></div>
+            <div><span>草稿</span><strong th:text="${draftCount}">0</strong></div>
+            <div><span>已驳回</span><strong th:text="${rejectedCount}">0</strong></div>
+            <div><span>新闻栏目</span><strong th:text="${categoryCount}">0</strong></div>
+        </section>
+
+        <div class="admin-two-col">
+            <section class="panel">
+                <header class="panel-head">
+                    <div>
+                        <span class="admin-kicker">PENDING REVIEW</span>
+                        <h3>待审核稿件</h3>
+                    </div>
+                    <a class="panel-more" th:href="@{/admin/audit}">全部待审核 →</a>
+                </header>
+                <div class="pending-list" th:if="${!#lists.isEmpty(pendingPage.content)}">
+                    <article class="pending-item" th:each="n : ${pendingPage.content}">
+                        <div class="pending-item-main">
+                            <div class="story-meta-row">
+                                <span class="story-category" th:text="${n.category}">栏目</span>
+                                <span class="story-date" th:text="${n.author != null ? n.author : '潮闻编辑部'}">作者</span>
+                                <span class="story-date" th:text="${#temporals.format(n.updatedAt, 'M月d日 HH:mm')}">时间</span>
+                            </div>
+                            <h4><a th:href="@{/news/{id}(id=${n.id})}" th:text="${n.title}">新闻标题</a></h4>
+                            <p th:text="${n.summary}">摘要</p>
+                        </div>
+                        <a class="btn btn-small btn-primary" th:href="@{/admin/audit}">去审核</a>
+                    </article>
+                </div>
+                <div class="panel-empty" th:if="${#lists.isEmpty(pendingPage.content)}">
+                    <strong>审核队列已清空</strong>
+                    <p>暂时没有需要处理的待审核稿件。</p>
+                </div>
+            </section>
+
+            <section class="panel">
+                <header class="panel-head">
+                    <div>
+                        <span class="admin-kicker">ACTIVITY</span>
+                        <h3>最近审核记录</h3>
+                    </div>
+                </header>
+                <ol class="audit-timeline" th:if="${!#lists.isEmpty(recentAudits)}">
+                    <li th:each="a : ${recentAudits}">
+                        <span class="timeline-dot"></span>
+                        <div class="timeline-body">
+                            <div class="timeline-head">
+                                <strong th:text="${a.action.label}">审核通过并发布</strong>
+                                <span th:text="${#temporals.format(a.createdAt, 'M月d日 HH:mm')}">时间</span>
+                            </div>
+                            <a th:href="@{/news/{id}(id=${a.newsId})}" th:text="${a.newsTitle}">新闻标题</a>
+                            <p>
+                                <span th:text="${a.operatorName}">管理员</span>
+                                <span th:if="${a.remark != null and !#strings.isEmpty(a.remark)}"
+                                      th:text="'：' + ${a.remark}">备注</span>
+                            </p>
+                        </div>
+                    </li>
+                </ol>
+                <div class="panel-empty" th:if="${#lists.isEmpty(recentAudits)}">
+                    <strong>暂无审核记录</strong>
+                    <p>审核、驳回或禁止操作会在这里留下记录。</p>
+                </div>
+            </section>
+        </div>
+
+        <section class="panel quick-panel">
+            <header class="panel-head">
+                <div>
+                    <span class="admin-kicker">SHORTCUTS</span>
+                    <h3>常用操作</h3>
+                </div>
+            </header>
+            <div class="quick-grid">
+                <a th:href="@{/admin/audit}">
+                    <span class="quick-index">01</span>
+                    <strong>审核发布</strong>
+                    <p>处理待审核稿件，填写审核意见</p>
+                </a>
+                <a th:href="@{/admin/news}">
+                    <span class="quick-index">02</span>
+                    <strong>新闻管理</strong>
+                    <p>查看全部稿件，禁止或解除禁止新闻</p>
+                </a>
+                <a th:href="@{/admin/categories}">
+                    <span class="quick-index">03</span>
+                    <strong>栏目管理</strong>
+                    <p>维护新闻分栏与栏目名称</p>
+                </a>
+                <a th:href="@{/admin/comments}">
+                    <span class="quick-index">04</span>
+                    <strong>评论管理</strong>
+                    <p>查看评论记录，处理不当评论</p>
+                </a>
+            </div>
+        </section>
+    </main>
+</div>
+<script th:src="@{/js/app.js}" defer></script>
+</body>
+</html>

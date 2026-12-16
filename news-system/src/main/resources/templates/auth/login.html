@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('登录')}"></head>
+<body class="auth-body">
+<div class="auth-shell">
+    <section class="auth-brand-panel">
+        <a class="brand brand-light" th:href="@{/}">
+            <span class="brand-mark">闻</span>
+            <span class="brand-text">
+                <span class="brand-name">潮闻</span>
+                <span class="brand-sub">CHAOWEN NEWS</span>
+            </span>
+        </a>
+        <div class="auth-brand-copy">
+            <span class="auth-kicker">NEWSROOM ACCESS</span>
+            <h1>让每一条新闻<br>被认真对待。</h1>
+            <p>采编、审核、发布、评论与搜索，在同一个新闻工作流中完成。</p>
+        </div>
+        <ul class="auth-points">
+            <li><span>01</span> 编辑提交稿件，管理员审核发布</li>
+            <li><span>02</span> 读者在已发布新闻下参与评论</li>
+            <li><span>03</span> 关键词与栏目组合检索，快速找到内容</li>
+        </ul>
+        <p class="auth-panel-foot">潮闻 · 新闻管理与发布系统</p>
+    </section>
+
+    <section class="auth-form-panel">
+        <div class="auth-form-wrap">
+            <a class="auth-back" th:href="@{/}">← 返回新闻首页</a>
+            <span class="section-kicker">SIGN IN</span>
+            <h2>欢迎回来</h2>
+            <p class="auth-subtitle">登录后可以评论新闻，编辑与管理员还可以进入对应工作台。</p>
+
+            <div class="alert alert-error" th:if="${error}" role="alert">
+                <span class="alert-mark">!</span>
+                <span th:text="${error}">登录失败</span>
+            </div>
+            <div class="alert alert-success" th:if="${message}" role="status">
+                <span class="alert-mark">✓</span>
+                <span th:text="${message}">提示信息</span>
+            </div>
+
+            <form class="auth-form" th:action="@{/login}" method="post">
+                <input th:replace="~{fragments :: csrf}">
+                <input type="hidden" name="redirect" th:value="${redirect}">
+                <label for="username">用户名</label>
+                <input id="username" name="username" type="text" autocomplete="username"
+                       th:value="${username}" maxlength="50" required placeholder="请输入用户名">
+
+                <label for="password">密码</label>
+                <input id="password" name="password" type="password" autocomplete="current-password"
+                       maxlength="64" required placeholder="请输入密码">
+
+                <button type="submit" class="btn btn-primary btn-block">登录</button>
+            </form>
+
+            <p class="auth-switch">还没有账号？<a th:href="@{/register}">注册读者账号</a></p>
+            <p class="auth-demo-note">课程演示账号：admin / admin123，editor / editor123，user / user123</p>
+        </div>
+    </section>
+</div>
+</body>
+</html>

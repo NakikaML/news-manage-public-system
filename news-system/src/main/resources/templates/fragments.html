@@ -1,42 +1,137 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
 <head th:fragment="head(title)">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title th:text="${title} + ' - 新闻管理与发布系统'">新闻管理与发布系统</title>
+    <meta name="description" content="潮闻新闻管理与发布系统：新闻采编、审核发布、评论互动与新闻搜索。">
+    <title th:text="${title} + ' · 潮闻新闻'">潮闻新闻</title>
+    <link rel="icon" type="image/svg+xml" th:href="@{/images/favicon.svg}">
     <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
 
-<header th:fragment="nav" class="site-header">
-    <div class="header-inner">
-        <a class="logo" th:href="@{/}">新闻管理与发布系统</a>
-        <nav class="nav">
-            <a th:href="@{/}">首页</a>
-            <a th:href="@{/news/list}">新闻列表</a>
-            <a th:if="${newsStaff}" th:href="@{/news/review}">稿件审核</a>
-            <a th:if="${newsStaff}" th:href="@{/news/add}" class="btn-nav">新增新闻</a>
-            <span th:with="u=${session != null ? session.SPRING_SECURITY_CONTEXT : null}">
-                <span th:if="${u}">
-                    <a class="nav-link" th:href="@{/account}">账号中心</a>
-                    <span class="nav-user" th:text="'你好，' + ${u.authentication.name}">你好</span>
-                    <form th:action="@{/logout}" method="post" class="logout-form">
-                        <button type="submit" class="link-btn">退出</button>
-                    </form>
-                </span>
-                <span th:unless="${u}">
+<header th:fragment="siteHeader" class="site-header">
+    <div class="topline">
+        <div class="wrap topline-inner">
+            <span class="today" th:text="${todayLabel}">2026年12月16日 星期三</span>
+            <span class="topline-note">新闻管理与发布系统 · 课程设计作品</span>
+            <div class="topline-links">
+                <th:block th:if="${session.currentUser == null}">
                     <a th:href="@{/login}">登录</a>
                     <a th:href="@{/register}">注册</a>
-                </span>
-            </span>
-        </nav>
+                </th:block>
+                <th:block th:if="${session.currentUser != null}">
+                    <span class="welcome">
+                        你好，<strong th:text="${session.currentUser.displayName}">读者</strong>
+                    </span>
+                    <a th:if="${session.currentUser.isAdmin()}" th:href="@{/admin}">管理后台</a>
+                    <a th:if="${session.currentUser.isEditor()}" th:href="@{/editor/news}">采编工作台</a>
+                    <form th:action="@{/logout}" method="post" class="inline-form">
+                        <input th:replace="~{fragments :: csrf}">
+                        <button type="submit" class="link-button">退出</button>
+                    </form>
+                </th:block>
+            </div>
+        </div>
     </div>
+
+    <div class="wrap masthead">
+        <a class="brand" th:href="@{/}" aria-label="潮闻新闻首页">
+            <span class="brand-mark">闻</span>
+            <span class="brand-text">
+                <span class="brand-name">潮闻</span>
+                <span class="brand-sub">CHAOWEN NEWS</span>
+            </span>
+        </a>
+        <div class="masthead-tagline">
+            <span>记录校园</span>
+            <i></i>
+            <span>观察时代</span>
+            <i></i>
+            <span>连接你我</span>
+        </div>
+        <form class="header-search" th:action="@{/search}" method="get">
+            <label class="sr-only" for="headerKeyword">搜索新闻</label>
+            <input id="headerKeyword" type="search" name="keyword" th:value="${param.keyword}"
+                   maxlength="100" placeholder="搜索新闻、栏目或关键词">
+            <button type="submit" aria-label="搜索">
+                <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                    <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/>
+                    <path d="M16.5 16.5 21 21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+                <span>搜索</span>
+            </button>
+        </form>
+    </div>
+
+    <nav class="channel-nav" aria-label="新闻栏目">
+        <div class="wrap channel-nav-inner">
+            <a th:href="@{/}" class="channel-home">首页</a>
+            <a th:href="@{/news/list}">全部新闻</a>
+            <a th:each="category : ${navCategories}"
+               th:href="@{/news/list(category=${category})}" th:text="${category}">栏目</a>
+            <span class="channel-spacer"></span>
+            <a class="channel-search-mobile" th:href="@{/search}">搜索</a>
+            <span class="channel-rule">CHAOWEN · 2026</span>
+        </div>
+    </nav>
 </header>
 
-<footer th:fragment="footer" class="site-footer">
-    <div class="footer-inner">
-        <p>新闻管理与发布系统 · Spring Boot + MyBatis + Thymeleaf</p>
-        <p class="muted">Internet 开发综合实践课程项目</p>
+<input th:fragment="csrf" type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+
+<div th:fragment="flash" class="flash-stack">
+    <div class="alert alert-success" th:if="${success}" role="status">
+        <span class="alert-mark">✓</span>
+        <span th:text="${success}">操作成功</span>
+    </div>
+    <div class="alert alert-error" th:if="${error}" role="alert">
+        <span class="alert-mark">!</span>
+        <span th:text="${error}">操作失败</span>
+    </div>
+</div>
+
+<footer th:fragment="siteFooter" class="site-footer">
+    <div class="wrap footer-grid">
+        <div class="footer-brand">
+            <a class="brand brand-footer" th:href="@{/}">
+                <span class="brand-mark">闻</span>
+                <span class="brand-text">
+                    <span class="brand-name">潮闻</span>
+                    <span class="brand-sub">CHAOWEN NEWS</span>
+                </span>
+            </a>
+            <p>一个面向课程实践的新闻管理与发布系统，覆盖采编、审核、发布、评论与搜索的完整流程。</p>
+        </div>
+        <div class="footer-col">
+            <h3>新闻分栏</h3>
+            <ul>
+                <li th:each="category : ${navCategories}">
+                    <a th:href="@{/news/list(category=${category})}" th:text="${category}">栏目</a>
+                </li>
+            </ul>
+        </div>
+        <div class="footer-col">
+            <h3>快速入口</h3>
+            <ul>
+                <li><a th:href="@{/news/list}">全部新闻</a></li>
+                <li><a th:href="@{/search}">新闻搜索</a></li>
+                <li><a th:href="@{/login}">登录</a></li>
+                <li><a th:href="@{/register}">读者注册</a></li>
+            </ul>
+        </div>
+        <div class="footer-col">
+            <h3>技术实现</h3>
+            <p class="tech-line">Spring Boot 4</p>
+            <p class="tech-line">Spring MVC + Thymeleaf</p>
+            <p class="tech-line">MyBatis + MySQL</p>
+            <p class="tech-line">Spring 声明式事务</p>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        <div class="wrap footer-bottom-inner">
+            <span>© <span th:text="${currentYear}">2026</span> 潮闻新闻 · 新闻管理与发布系统</span>
+            <span>页面中的新闻、评论均为课程演示用虚构数据</span>
+        </div>
     </div>
 </footer>
 

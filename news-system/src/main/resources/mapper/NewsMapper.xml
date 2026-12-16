@@ -1,0 +1,262 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.news.system.mapper.NewsMapper">
+
+    <resultMap id="NewsResultMap" type="com.news.system.entity.News">
+        <id property="id" column="id"/>
+        <result property="title" column="title"/>
+        <result property="category" column="category"/>
+        <result property="author" column="author"/>
+        <result property="summary" column="summary"/>
+        <result property="content" column="content"/>
+        <result property="status" column="status"/>
+        <result property="top" column="top"/>
+        <result property="views" column="views"/>
+        <result property="commentCount" column="comment_count"/>
+        <result property="publishedAt" column="published_at"/>
+        <result property="createdBy" column="created_by"/>
+        <result property="updatedBy" column="updated_by"/>
+        <result property="banReason" column="ban_reason"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+        <result property="relevance" column="relevance"/>
+    </resultMap>
+
+    <sql id="NewsColumns">
+        id, title, category, author, summary, content, status, top, views, comment_count,
+        published_at, created_by, updated_by, ban_reason, created_at, updated_at
+    </sql>
+
+    <insert id="insert" parameterType="com.news.system.entity.News" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO news(title, category, author, summary, content, status, top, views,
+                         comment_count, published_at, created_by, updated_by, ban_reason,
+                         created_at, updated_at)
+        VALUES (#{title}, #{category}, #{author}, #{summary}, #{content}, #{status}, #{top}, #{views},
+                #{commentCount}, #{publishedAt}, #{createdBy}, #{updatedBy}, #{banReason},
+                #{createdAt}, #{updatedAt})
+    </insert>
+
+    <update id="update" parameterType="com.news.system.entity.News">
+        UPDATE news
+        SET title = #{title},
+            category = #{category},
+            author = #{author},
+            summary = #{summary},
+            content = #{content},
+            top = #{top},
+            updated_by = #{updatedBy},
+            updated_at = #{updatedAt}
+        WHERE id = #{id}
+    </update>
+
+    <select id="selectById" resultMap="NewsResultMap">
+        SELECT <include refid="NewsColumns"/>
+        FROM news
+        WHERE id = #{id}
+    </select>
+
+    <!-- 工作流全部使用“带前置状态的条件更新”，并发审核时只有一个请求能成功 -->
+    <update id="submit">
+        UPDATE news
+        SET status = 'PENDING', updated_by = #{operatorId}, updated_at = #{now}
+        WHERE id = #{id} AND status IN ('DRAFT', 'REJECTED')
+    </update>
+
+    <update id="approve">
+        UPDATE news
+        SET status = 'PUBLISHED',
+            published_at = COALESCE(published_at, #{now}),
+            updated_by = #{operatorId},
+            updated_at = #{now}
+        WHERE id = #{id} AND status = 'PENDING'
+    </update>
+
+    <update id="reject">
+        UPDATE news
+        SET status = 'REJECTED', updated_by = #{operatorId}, updated_at = #{now}
+        WHERE id = #{id} AND status = 'PENDING'
+    </update>
+
+    <update id="ban">
+        UPDATE news
+        SET status = 'BANNED', ban_reason = #{reason},
+            updated_by = #{operatorId}, updated_at = #{now}
+        WHERE id = #{id} AND status = 'PUBLISHED'
+    </update>
+
+    <update id="unban">
+        UPDATE news
+        SET status = 'PUBLISHED', ban_reason = NULL,
+            updated_by = #{operatorId}, updated_at = #{now}
+        WHERE id = #{id} AND status = 'BANNED'
+    </update>
+
+    <update id="incrementViews">
+        UPDATE news SET views = views + 1 WHERE id = #{id} AND status = 'PUBLISHED'
+    </update>
+
+    <update id="incrementCommentCount">
+        UPDATE news SET comment_count = comment_count + 1
+        WHERE id = #{id} AND status = 'PUBLISHED'
+    </update>
+
+    <update id="decrementCommentCount">
+        UPDATE news SET comment_count = comment_count - 1
+        WHERE id = #{id} AND comment_count &gt; 0
+    </update>
+
+    <select id="countAll" resultType="long">
+        SELECT COUNT(*) FROM news
+    </select>
+
+    <select id="countByStatus" resultType="long">
+        SELECT COUNT(*) FROM news WHERE status = #{status}
+    </select>
+
+    <select id="countByCategory" resultType="long">
+        SELECT COUNT(*) FROM news WHERE category = #{category}
+    </select>
+
+    <select id="countPublished" resultType="long">
+        SELECT COUNT(*) FROM news
+        WHERE status = 'PUBLISHED'
+        <if test="category != null and category != ''">
+            AND category = #{category}
+        </if>
+    </select>
+
+    <select id="selectLatestPublished" resultMap="NewsResultMap">
+        SELECT <include refid="NewsColumns"/>
+        FROM news
+        WHERE status = 'PUBLISHED'
+        ORDER BY top DESC, published_at DESC, id DESC
+        LIMIT #{limit}
+    </select>
+
+    <select id="selectPublishedList" resultMap="NewsResultMap">
+        SELECT <include refid="NewsColumns"/>
+        FROM news
+        WHERE status = 'PUBLISHED'
+        <if test="category != null and category != ''">
+            AND category = #{category}
+        </if>
+        ORDER BY top DESC, published_at DESC, id DESC
+        LIMIT #{size} OFFSET #{offset}
+    </select>
+
+    <select id="selectPublishedByCategory" resultMap="NewsResultMap">
+        SELECT <include refid="NewsColumns"/>
+        FROM news
+        WHERE status = 'PUBLISHED' AND category = #{category}
+        ORDER BY top DESC, published_at DESC, id DESC
+        LIMIT #{limit}
+    </select>
+
+    <select id="selectRelated" resultMap="NewsResultMap">
+        SELECT <include refid="NewsColumns"/>
+        FROM news
+        WHERE status = 'PUBLISHED' AND category = #{category} AND id != #{excludeId}
+        ORDER BY published_at DESC, id DESC
+        LIMIT #{limit}
+    </select>
+
+    <sql id="ManageWhere">
+        <where>
+            <if test="status != null">
+                AND status = #{status}
+            </if>
+            <if test="category != null and category != ''">
+                AND category = #{category}
+            </if>
+            <if test="keyword != null and keyword != ''">
+                AND (
+                    LOWER(title) LIKE LOWER(CONCAT('%', CONCAT(#{keyword}, '%')))
+                    OR LOWER(summary) LIKE LOWER(CONCAT('%', CONCAT(#{keyword}, '%')))
+                )
+            </if>
+            <if test="createdBy != null">
+                AND created_by = #{createdBy}
+            </if>
+        </where>
+    </sql>
+
+    <select id="selectManageList" resultMap="NewsResultMap">
+        SELECT <include refid="NewsColumns"/>
+        FROM news
+        <include refid="ManageWhere"/>
+        ORDER BY updated_at DESC, id DESC
+        LIMIT #{size} OFFSET #{offset}
+    </select>
+
+    <select id="countManageList" resultType="long">
+        SELECT COUNT(*) FROM news
+        <include refid="ManageWhere"/>
+    </select>
+
+    <sql id="SearchWhere">
+        WHERE status = 'PUBLISHED'
+        <if test="category != null and category != ''">
+            AND category = #{category}
+        </if>
+        <if test="start != null">
+            AND published_at &gt;= #{start}
+        </if>
+        <if test="endExclusive != null">
+            AND published_at &lt; #{endExclusive}
+        </if>
+        <if test="terms != null and terms.size() > 0">
+            AND
+            <foreach collection="terms" item="term" separator=" AND ">
+                (
+                    LOWER(title) LIKE LOWER(CONCAT('%', CONCAT(#{term}, '%')))
+                    OR LOWER(summary) LIKE LOWER(CONCAT('%', CONCAT(#{term}, '%')))
+                    OR LOWER(content) LIKE LOWER(CONCAT('%', CONCAT(#{term}, '%')))
+                )
+            </foreach>
+        </if>
+    </sql>
+
+    <select id="searchPublished" resultMap="NewsResultMap">
+        SELECT <include refid="NewsColumns"/>,
+        <choose>
+            <when test="terms != null and terms.size() > 0">
+                (
+                <foreach collection="terms" item="term" separator=" + ">
+                    (
+                    CASE WHEN LOWER(title) LIKE LOWER(CONCAT('%', CONCAT(#{term}, '%'))) THEN 6 ELSE 0 END
+                    + CASE WHEN LOWER(summary) LIKE LOWER(CONCAT('%', CONCAT(#{term}, '%'))) THEN 3 ELSE 0 END
+                    + CASE WHEN LOWER(content) LIKE LOWER(CONCAT('%', CONCAT(#{term}, '%'))) THEN 1 ELSE 0 END
+                    )
+                </foreach>
+                ) AS relevance
+            </when>
+            <otherwise>
+                0 AS relevance
+            </otherwise>
+        </choose>
+        FROM news
+        <include refid="SearchWhere"/>
+        <choose>
+            <when test="sort == 'LATEST'">
+                ORDER BY published_at DESC, id DESC
+            </when>
+            <when test="sort == 'OLDEST'">
+                ORDER BY published_at ASC, id ASC
+            </when>
+            <otherwise>
+                ORDER BY relevance DESC, published_at DESC, id DESC
+            </otherwise>
+        </choose>
+        LIMIT #{size} OFFSET #{offset}
+    </select>
+
+    <select id="countSearchPublished" resultType="long">
+        SELECT COUNT(*) FROM news
+        <include refid="SearchWhere"/>
+    </select>
+
+    <update id="updateCategoryName">
+        UPDATE news SET category = #{newName} WHERE category = #{oldName}
+    </update>
+</mapper>

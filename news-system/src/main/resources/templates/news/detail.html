@@ -2,67 +2,154 @@
 <html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments :: head(${news.title})}"></head>
 <body>
-<div th:replace="~{fragments :: nav}"></div>
+<header th:replace="~{fragments :: siteHeader}"></header>
 
-<main class="container">
-    <div th:if="${success}" class="alert alert-success" th:text="${success}">操作成功</div>
+<main class="page-main">
+    <div class="wrap">
+        <div th:replace="~{fragments :: flash}"></div>
+        <div class="alert alert-error" th:if="${commentError}" role="alert">
+            <span class="alert-mark">!</span>
+            <span th:text="${commentError}">评论失败</span>
+        </div>
 
-    <article class="news-detail">
-        <div class="detail-head">
-            <span class="badge" th:text="${news.category}">栏目</span>
-            <span class="status-badge" th:classappend="${news.status}"
-                  th:text="${news.status == 'PUBLISHED' ? '已发布' : (news.status == 'DRAFT' ? '草稿' : (news.status == 'PENDING' ? '待审核' : '已禁止'))}">状态</span>
-            <span class="top-badge" th:if="${news.top}">置顶</span>
-        </div>
-        <h1 th:text="${news.title}">新闻标题</h1>
-        <div class="meta">
-            <span th:text="'作者：' + ${news.author != null ? news.author : '佚名'}">作者</span>
-            <span th:text="'创建时间：' + ${#temporals.format(news.createdAt, 'yyyy-MM-dd HH:mm')}">时间</span>
-            <span th:text="'更新时间：' + ${#temporals.format(news.updatedAt, 'yyyy-MM-dd HH:mm')}">时间</span>
-        </div>
-        <div class="summary" th:if="${news.summary != null and !news.summary.isBlank()}" th:text="${news.summary}">摘要</div>
-        <div class="content" th:text="${news.content}">正文内容</div>
-
-        <div class="detail-actions">
-            <a class="btn" th:href="@{/news/list}">返回列表</a>
-            <a class="btn" th:if="${newsStaff}" th:href="@{/news/review}">稿件审核</a>
-            <a class="btn" th:if="${newsStaff and (news.status == 'DRAFT' or news.status == 'PUBLISHED')}"
-               th:href="@{/news/edit/{id}(id=${news.id})}">修改新闻</a>
-            <form th:if="${newsStaff and news.status == 'DRAFT'}" method="post" th:action="@{/news/status/{id}(id=${news.id})}">
-                <input type="hidden" name="revision" th:value="${news.revision}">
-                <button class="btn btn-primary" name="status" value="PENDING">提交审核</button>
-            </form>
-            <form th:if="${reviewAdmin and news.status == 'PUBLISHED'}" method="post" th:action="@{/news/ban/{id}(id=${news.id})}">
-                <input type="hidden" name="revision" th:value="${news.revision}">
-                <button class="btn" type="submit">禁止新闻</button>
-            </form>
-            <form th:if="${reviewAdmin and news.status == 'BANNED'}" method="post" th:action="@{/news/unban/{id}(id=${news.id})}">
-                <input type="hidden" name="revision" th:value="${news.revision}">
-                <button class="btn btn-primary" type="submit">取消禁止</button>
-            </form>
-        </div>
-        <form class="form-card" th:if="${reviewAdmin and news.status == 'PENDING'}" method="post"
-              th:action="@{/news/status/{id}(id=${news.id})}">
-            <input type="hidden" name="revision" th:value="${news.revision}">
-            <div class="form-row">
-                <label for="reason">审核意见（退回时必填）</label>
-                <textarea name="reason" id="reason" rows="3" required maxlength="500"></textarea>
+        <div class="preview-banner" th:if="${news.status.name() != 'PUBLISHED'}">
+            <div>
+                <span class="preview-label">预览模式</span>
+                <strong th:text="${news.statusLabel}">待审核</strong>
+                <span>这篇新闻尚未发布，仅编辑本人和管理员可见。</span>
             </div>
-            <button class="btn btn-primary" name="status" value="PUBLISHED" formnovalidate>通过并发布</button>
-            <button class="btn" name="status" value="DRAFT">退回修改</button>
-        </form>
-        <section th:if="${newsStaff and !#lists.isEmpty(history)}">
-            <h3>审核记录</h3>
-            <div th:each="item : ${history}">
-                <strong th:text="${item.result() == 'PUBLISHED' ? '通过并发布' : (item.result() == 'BANNED' ? '禁止发布' : '退回修改')}"></strong>
-                <span th:text="${item.reviewer()}"></span>
-                <time th:text="${#temporals.format(item.reviewedAt(), 'yyyy-MM-dd HH:mm')}"></time>
-                <p th:text="${item.reason()}"></p>
+            <div class="preview-actions">
+                <a class="link" th:href="@{/editor/news/{id}/edit(id=${news.id})}"
+                   th:if="${session.currentUser != null and session.currentUser.isStaff()}">继续修改</a>
+                <form th:if="${news.status.name() == 'DRAFT' or news.status.name() == 'REJECTED'}"
+                      th:action="@{/editor/news/{id}/submit(id=${news.id})}" method="post">
+                    <input th:replace="~{fragments :: csrf}">
+                    <button type="submit" class="btn btn-primary btn-small">提交审核</button>
+                </form>
+                <a class="link" th:href="@{/admin/audit}"
+                   th:if="${session.currentUser != null and session.currentUser.isAdmin() and news.status.name() == 'PENDING'}">前往审核</a>
+            </div>
+            <div class="preview-reason" th:if="${auditLogs != null and !#lists.isEmpty(auditLogs)}">
+                <span>最近一次处理意见：</span>
+                <span th:text="${auditLogs[0].remark != null ? auditLogs[0].remark : '无备注'}">意见</span>
+            </div>
+        </div>
+
+        <div class="article-layout">
+            <article class="article">
+                <header class="article-header">
+                    <div class="article-tags">
+                        <a class="story-category" th:href="@{/news/list(category=${news.category})}"
+                           th:text="${news.category}">栏目</a>
+                        <span class="top-pill" th:if="${news.top}">置顶</span>
+                    </div>
+                    <h1 th:text="${news.title}">新闻标题</h1>
+                    <p class="article-deck" th:text="${news.summary}">摘要</p>
+                    <div class="article-meta">
+                        <span class="meta-author" th:text="${news.author != null ? news.author : '潮闻编辑部'}">作者</span>
+                        <span class="meta-item" th:if="${news.publishedAt != null}"
+                              th:text="${#temporals.format(news.publishedAt, 'yyyy年M月d日 HH:mm')}">发布时间</span>
+                        <span class="meta-item" th:if="${news.publishedAt == null}"
+                              th:text="'更新于 ' + ${#temporals.format(news.updatedAt, 'yyyy年M月d日 HH:mm')}">更新时间</span>
+                        <span class="meta-item" th:text="${news.views} + ' 次阅读'">阅读</span>
+                        <span class="meta-item" th:text="${news.commentCount} + ' 条评论'">评论</span>
+                    </div>
+                </header>
+
+                <div class="article-content" th:text="${news.content}">新闻正文</div>
+
+                <footer class="article-footer">
+                    <a class="btn btn-ghost" th:href="@{/news/list(category=${news.category})}">← 返回栏目</a>
+                    <a class="btn btn-ghost" th:href="@{/search(keyword=${news.category})}">搜索同类新闻</a>
+                    <a class="article-admin-link" th:if="${session.currentUser != null and session.currentUser.isStaff()}"
+                       th:href="@{/editor/news/{id}/edit(id=${news.id})}">编辑这篇新闻</a>
+                </footer>
+            </article>
+
+            <aside class="article-aside">
+                <section class="aside-card">
+                    <div class="aside-heading">
+                        <span class="section-kicker">RELATED</span>
+                        <h3>相关阅读</h3>
+                    </div>
+                    <div class="related-list" th:if="${!#lists.isEmpty(relatedNews)}">
+                        <article th:each="r : ${relatedNews}">
+                            <span class="story-date" th:text="${#temporals.format(r.publishedAt, 'MM月dd日')}">日期</span>
+                            <h4><a th:href="@{/news/{id}(id=${r.id})}" th:text="${r.title}">相关新闻</a></h4>
+                        </article>
+                    </div>
+                    <p class="aside-empty" th:if="${#lists.isEmpty(relatedNews)}">暂时没有同栏目的其他新闻。</p>
+                </section>
+                <section class="aside-card note-card">
+                    <span class="section-kicker">ABOUT COMMENTS</span>
+                    <h3>参与讨论</h3>
+                    <p>评论仅对已发布新闻开放。请围绕新闻内容理性表达，尊重不同观点；作者可以取消自己的评论。</p>
+                </section>
+            </aside>
+        </div>
+
+        <section class="comments" id="comments" th:if="${news.status.name() == 'PUBLISHED'}">
+            <div class="comments-head">
+                <div>
+                    <span class="section-kicker">DISCUSSION</span>
+                    <h2>评论 <span class="comments-count" th:text="${news.commentCount}">0</span></h2>
+                </div>
+                <span class="comments-order">按时间倒序</span>
+            </div>
+
+            <div class="comment-composer" th:if="${session.currentUser != null}">
+                <span class="avatar" th:text="${#strings.substring(session.currentUser.displayName, 0, 1)}">读</span>
+                <form th:action="@{/news/{id}/comments(id=${news.id})}" method="post" class="comment-form">
+                    <input th:replace="~{fragments :: csrf}">
+                    <label class="sr-only" for="commentContent">评论内容</label>
+                    <textarea id="commentContent" name="content" rows="4" minlength="2" maxlength="500" required
+                              placeholder="说说你对这篇新闻的看法……"></textarea>
+                    <div class="comment-form-foot">
+                        <span class="comment-hint">2–500 个字符，请文明发言</span>
+                        <button type="submit" class="btn btn-primary">发表评论</button>
+                    </div>
+                </form>
+            </div>
+            <div class="comment-login" th:if="${session.currentUser == null}">
+                <p>登录后即可参与讨论，和其他读者交流你的观点。</p>
+                <a class="btn btn-primary" th:href="@{/login(redirect=${loginRedirect})}">登录后评论</a>
+                <a class="link" th:href="@{/register}">还没有账号？立即注册</a>
+            </div>
+
+            <div class="comment-list" th:if="${!#lists.isEmpty(comments)}">
+                <article class="comment-item" th:each="c : ${comments}">
+                    <span class="avatar" th:text="${#strings.substring(c.displayName, 0, 1)}">读</span>
+                    <div class="comment-body">
+                        <div class="comment-meta">
+                            <strong th:text="${c.displayName}">读者</strong>
+                            <span th:text="${#temporals.format(c.createdAt, 'yyyy-MM-dd HH:mm')}">时间</span>
+                        </div>
+                        <p th:text="${c.content}">评论内容</p>
+                        <div class="comment-actions"
+                             th:if="${session.currentUser != null and (session.currentUser.isAdmin() or c.userId == session.currentUser.id)}">
+                            <form th:action="@{/comments/{id}/delete(id=${c.id})}" method="post"
+                                  onsubmit="return confirm('确定取消这条评论吗？取消后不会在前台展示。');">
+                                <input th:replace="~{fragments :: csrf}">
+                                <button type="submit" class="link-button danger-link">取消评论</button>
+                            </form>
+                        </div>
+                    </div>
+                </article>
+            </div>
+            <div class="empty-state compact" th:if="${#lists.isEmpty(comments)}">
+                <span class="empty-kicker">还没有评论</span>
+                <p>来发表第一条评论吧。</p>
             </div>
         </section>
-    </article>
+
+        <div class="preview-comment-note" th:if="${news.status.name() != 'PUBLISHED'}">
+            <span class="section-kicker">NOT PUBLISHED</span>
+            <p>新闻发布后才能开放评论区，当前为后台预览视图。</p>
+        </div>
+    </div>
 </main>
 
-<div th:replace="~{fragments :: footer}"></div>
+<footer th:replace="~{fragments :: siteFooter}"></footer>
+<script th:src="@{/js/app.js}" defer></script>
 </body>
 </html>

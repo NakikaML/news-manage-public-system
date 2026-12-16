@@ -1,31 +1,53 @@
 package com.news.system.service;
 
+import com.news.system.common.NewsStatus;
+import com.news.system.common.PageResult;
+import com.news.system.dto.LoginUser;
+import com.news.system.dto.NewsForm;
 import com.news.system.entity.News;
+import com.news.system.entity.NewsAuditLog;
 
 import java.util.List;
 
 /**
- * 新闻业务接口
- * @author Bestchickenman
+ * 新闻采编、审核发布、禁止以及前台展示查询。
  */
 public interface NewsService {
 
-    /** 新增新闻，返回主键 */
-    Long addNews(News news);
+    PageResult<News> listPublished(String category, int page, int size);
 
-    /** 修改新闻 */
-    void updateNews(News news);
+    List<News> listLatestPublished(int limit);
 
-    /** 按主键查询 */
-    News getById(Long id);
+    List<News> listByCategory(String category, int limit);
 
-    /** 查询已发布新闻 */
-    List<News> listAll();
+    List<News> listRelated(Long newsId, String category, int limit);
 
-    /** 查询最新新闻（首页展示） */
-    List<News> listLatest(int limit);
+    PageResult<News> listManage(NewsStatus status, String category, String keyword,
+                                LoginUser operator, int page, int size);
 
-    List<News> queue(String status);
-    List<com.news.system.mapper.NewsMapper.Review> history(Long id);
-    void changeStatus(Long id, long revision, String status, String reason);
+    News getDetail(Long id, LoginUser currentUser);
+
+    News getForEdit(Long id, LoginUser operator);
+
+    Long addNews(NewsForm form, LoginUser operator);
+
+    void updateNews(Long id, NewsForm form, LoginUser operator);
+
+    void submitForReview(Long id, LoginUser operator);
+
+    void approve(Long id, LoginUser reviewer, String remark);
+
+    void reject(Long id, LoginUser reviewer, String remark);
+
+    void ban(Long id, LoginUser admin, String reason);
+
+    void unban(Long id, LoginUser admin);
+
+    long countAll();
+
+    long countByStatus(NewsStatus status);
+
+    List<NewsAuditLog> listRecentAudits(int limit);
+
+    List<NewsAuditLog> listAudits(Long newsId);
 }

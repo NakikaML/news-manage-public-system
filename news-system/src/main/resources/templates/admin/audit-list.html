@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{admin/fragments :: head('新闻审核与发布')}"></head>
+<body class="admin-body">
+<div th:replace="~{admin/fragments :: sidebar('audit')}"></div>
+
+<div class="admin-main">
+    <header th:replace="~{admin/fragments :: topbar}"></header>
+    <main class="admin-content">
+        <div th:replace="~{admin/fragments :: flash}"></div>
+
+        <div class="admin-page-intro">
+            <div>
+                <p>待审核稿件来自编辑提交。审核通过后会立即发布到前台，并更新发布时间；驳回时请填写清晰的修改意见。</p>
+            </div>
+            <div class="intro-badge">待处理 <strong th:text="${pageData.total}">0</strong> 篇</div>
+        </div>
+
+        <div class="audit-layout">
+            <section class="audit-main">
+                <article class="audit-card" th:each="n : ${pageData.content}">
+                    <div class="audit-card-head">
+                        <div class="story-meta-row">
+                            <span class="story-category" th:text="${n.category}">栏目</span>
+                            <span class="top-pill" th:if="${n.top}">置顶</span>
+                            <span class="story-date" th:text="${n.author != null ? n.author : '潮闻编辑部'}">作者</span>
+                            <span class="story-date" th:text="'更新于 ' + ${#temporals.format(n.updatedAt, 'M月d日 HH:mm')}">时间</span>
+                        </div>
+                        <span class="status-badge PENDING" th:text="${n.statusLabel}">待审核</span>
+                    </div>
+                    <h2><a th:href="@{/news/{id}(id=${n.id})}" th:text="${n.title}">新闻标题</a></h2>
+                    <p class="audit-summary" th:text="${n.summary}">摘要</p>
+                    <details class="audit-preview">
+                        <summary>展开正文预览</summary>
+                        <div class="audit-content" th:text="${n.content}">正文</div>
+                    </details>
+                    <div class="audit-card-foot">
+                        <a class="link" th:href="@{/news/{id}(id=${n.id})}">打开预览页 ↗</a>
+                        <span class="meta-dot">·</span>
+                        <span th:text="'当前阅读 ' + ${n.views}">阅读</span>
+                        <span class="meta-dot">·</span>
+                        <span th:text="'评论 ' + ${n.commentCount}">评论</span>
+                    </div>
+
+                    <div class="audit-actions">
+                        <form th:action="@{/admin/audit/{id}/approve(id=${n.id})}" method="post" class="audit-approve-form">
+                            <input th:replace="~{admin/fragments :: csrf}">
+                            <label for="approveRemark-[[${n.id}]]">审核备注（可选）</label>
+                            <input type="text" id="approveRemark-[[${n.id}]]" name="remark" maxlength="500"
+                                   placeholder="例如：内容核实无误，同意发布">
+                            <button type="submit" class="btn btn-primary">审核通过并发布</button>
+                        </form>
+                        <form th:action="@{/admin/audit/{id}/reject(id=${n.id})}" method="post" class="audit-reject-form">
+                            <input th:replace="~{admin/fragments :: csrf}">
+                            <label for="rejectRemark-[[${n.id}]]">驳回意见（必填）</label>
+                            <textarea id="rejectRemark-[[${n.id}]]" name="remark" rows="3" maxlength="500" required
+                                      placeholder="请说明需要补充或修改的内容"></textarea>
+                            <button type="submit" class="btn btn-danger">驳回修改</button>
+                        </form>
+                    </div>
+                </article>
+
+                <div class="empty-state panel-empty" th:if="${#lists.isEmpty(pageData.content)}">
+                    <span class="empty-kicker">ALL CLEAR</span>
+                    <h2>没有待审核的稿件</h2>
+                    <p>编辑提交新闻后，会出现在这里等待审核。</p>
+                    <a class="btn btn-ghost" th:href="@{/admin/news}">查看全部新闻</a>
+                </div>
+
+                <nav class="pagination" th:if="${pageData.totalPages > 1}" aria-label="审核分页">
+                    <a th:if="${pageData.hasPrevious}" class="page-link"
+                       th:href="@{/admin/audit(page=${pageData.previousPage})}">← 上一页</a>
+                    <span th:if="${!pageData.hasPrevious}" class="page-link disabled">← 上一页</span>
+                    <span class="page-info" th:text="'第 ' + ${pageData.page} + ' / ' + ${pageData.totalPages} + ' 页'">分页</span>
+                    <a th:if="${pageData.hasNext}" class="page-link"
+                       th:href="@{/admin/audit(page=${pageData.nextPage})}">下一页 →</a>
+                    <span th:if="${!pageData.hasNext}" class="page-link disabled">下一页 →</span>
+                </nav>
+            </section>
+
+            <aside class="audit-aside">
+                <section class="panel">
+                    <header class="panel-head">
+                        <div>
+                            <span class="admin-kicker">RECENT ACTIVITY</span>
+                            <h3>最近审核记录</h3>
+                        </div>
+                    </header>
+                    <ol class="audit-timeline" th:if="${!#lists.isEmpty(recentAudits)}">
+                        <li th:each="a : ${recentAudits}">
+                            <span class="timeline-dot"></span>
+                            <div class="timeline-body">
+                                <div class="timeline-head">
+                                    <strong th:text="${a.action.label}">审核通过并发布</strong>
+                                    <span th:text="${#temporals.format(a.createdAt, 'M月d日 HH:mm')}">时间</span>
+                                </div>
+                                <a th:href="@{/news/{id}(id=${a.newsId})}" th:text="${a.newsTitle}">新闻</a>
+                                <p>
+                                    <span th:text="${a.operatorName}">管理员</span>
+                                    <span th:if="${a.remark != null and !#strings.isEmpty(a.remark)}"
+                                          th:text="'：' + ${a.remark}">备注</span>
+                                </p>
+                            </div>
+                        </li>
+                    </ol>
+                    <div class="panel-empty" th:if="${#lists.isEmpty(recentAudits)}">暂无审核记录。</div>
+                </section>
+                <section class="panel help-panel">
+                    <span class="admin-kicker">AUDIT RULES</span>
+                    <h3>审核原则</h3>
+                    <ul>
+                        <li>核对事实来源与关键信息</li>
+                        <li>确认标题、摘要和正文一致</li>
+                        <li>驳回时给出可执行的修改意见</li>
+                        <li>审核动作与状态变化留痕</li>
+                    </ul>
+                </section>
+            </aside>
+        </div>
+    </main>
+</div>
+<script th:src="@{/js/app.js}" defer></script>
+</body>
+</html>

@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{admin/fragments :: head('采编工作台')}"></head>
+<body class="admin-body">
+<div th:replace="~{admin/fragments :: sidebar('news')}"></div>
+
+<div class="admin-main">
+    <header th:replace="~{admin/fragments :: topbar}"></header>
+    <main class="admin-content">
+        <div th:replace="~{admin/fragments :: flash}"></div>
+
+        <div class="admin-toolbar">
+            <form class="filter-form" th:action="@{/editor/news}" method="get">
+                <label>
+                    <span>状态</span>
+                    <select name="status">
+                        <option value="">全部状态</option>
+                        <option th:each="s : ${statuses}" th:value="${s.name()}" th:text="${s.label}"
+                                th:selected="${filterStatus == s.name()}">状态</option>
+                    </select>
+                </label>
+                <label>
+                    <span>栏目</span>
+                    <select name="category">
+                        <option value="">全部栏目</option>
+                        <option th:each="c : ${categories}" th:value="${c.name}" th:text="${c.name}"
+                                th:selected="${filterCategory == c.name}">栏目</option>
+                    </select>
+                </label>
+                <label class="filter-keyword">
+                    <span>关键词</span>
+                    <input type="search" name="keyword" maxlength="100" th:value="${filterKeyword}"
+                           placeholder="标题或摘要">
+                </label>
+                <button type="submit" class="btn btn-primary btn-small">筛选</button>
+                <a class="btn btn-ghost btn-small" th:href="@{/editor/news}">重置</a>
+            </form>
+            <a class="btn btn-primary" th:href="@{/editor/news/new}">＋ 写一篇新闻</a>
+        </div>
+
+        <section class="panel table-panel">
+            <header class="panel-head">
+                <div>
+                    <span class="admin-kicker">MY STORIES</span>
+                    <h3>稿件列表 <small th:text="'共 ' + ${pageData.total} + ' 篇'">共 0 篇</small></h3>
+                </div>
+            </header>
+
+            <div class="table-scroll" th:if="${!#lists.isEmpty(pageData.content)}">
+                <table class="admin-table">
+                    <thead>
+                    <tr>
+                        <th style="width:60px">编号</th>
+                        <th>标题</th>
+                        <th style="width:86px">栏目</th>
+                        <th style="width:90px">状态</th>
+                        <th style="width:150px">作者 / 更新</th>
+                        <th style="width:210px">操作</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="n : ${pageData.content}">
+                        <td class="muted-cell" th:text="${n.id}">1</td>
+                        <td>
+                            <a class="table-title" th:href="@{/news/{id}(id=${n.id})}" th:text="${n.title}">新闻标题</a>
+                            <div class="table-sub" th:if="${n.top}">置顶稿件</div>
+                        </td>
+                        <td th:text="${n.category}">栏目</td>
+                        <td>
+                            <span class="status-badge" th:classappend="${n.status.name()}" th:text="${n.statusLabel}">状态</span>
+                        </td>
+                        <td>
+                            <div th:text="${n.author != null ? n.author : '潮闻编辑部'}">作者</div>
+                            <div class="table-sub" th:text="${#temporals.format(n.updatedAt, 'MM-dd HH:mm')}">时间</div>
+                        </td>
+                        <td class="table-actions">
+                            <a th:href="@{/news/{id}(id=${n.id})}">查看</a>
+                            <a th:if="${session.currentUser.isAdmin() or n.status.name() == 'DRAFT' or n.status.name() == 'REJECTED'}"
+                               th:href="@{/editor/news/{id}/edit(id=${n.id})}">修改</a>
+                            <form th:if="${n.status.name() == 'DRAFT' or n.status.name() == 'REJECTED'}"
+                                  th:action="@{/editor/news/{id}/submit(id=${n.id})}" method="post"
+                                  onsubmit="return confirm('确认提交审核吗？提交后在审核完成前不能直接修改。');">
+                                <input th:replace="~{admin/fragments :: csrf}">
+                                <button type="submit" class="link-button">提交审核</button>
+                            </form>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="panel-empty" th:if="${#lists.isEmpty(pageData.content)}">
+                <strong>还没有稿件</strong>
+                <p>点击“写一篇新闻”开始你的第一篇报道。</p>
+                <a class="btn btn-primary" th:href="@{/editor/news/new}">开始写作</a>
+            </div>
+
+            <nav class="pagination admin-pagination" th:if="${pageData.totalPages > 1}" aria-label="稿件分页">
+                <a th:if="${pageData.hasPrevious}" class="page-link"
+                   th:href="@{/editor/news(status=${filterStatus}, category=${filterCategory}, keyword=${filterKeyword}, page=${pageData.previousPage})}">← 上一页</a>
+                <span th:if="${!pageData.hasPrevious}" class="page-link disabled">← 上一页</span>
+                <span class="page-info" th:text="'第 ' + ${pageData.page} + ' / ' + ${pageData.totalPages} + ' 页'">分页</span>
+                <a th:if="${pageData.hasNext}" class="page-link"
+                   th:href="@{/editor/news(status=${filterStatus}, category=${filterCategory}, keyword=${filterKeyword}, page=${pageData.nextPage})}">下一页 →</a>
+                <span th:if="${!pageData.hasNext}" class="page-link disabled">下一页 →</span>
+            </nav>
+        </section>
+
+        <section class="panel help-panel">
+            <span class="admin-kicker">WORKFLOW</span>
+            <h3>稿件状态说明</h3>
+            <ul>
+                <li><strong>草稿</strong>：可继续修改，也可以提交审核。</li>
+                <li><strong>待审核</strong>：等待管理员审核，编辑暂不能修改。</li>
+                <li><strong>已驳回</strong>：根据审核意见修改后可重新提交。</li>
+                <li><strong>已发布</strong>：前台可见，如需修改或禁止请联系管理员。</li>
+            </ul>
+        </section>
+    </main>
+</div>
+<script th:src="@{/js/app.js}" defer></script>
+</body>
+</html>

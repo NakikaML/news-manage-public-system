@@ -2,55 +2,203 @@
 <html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments :: head('首页')}"></head>
 <body>
-<div th:replace="~{fragments :: nav}"></div>
+<header th:replace="~{fragments :: siteHeader}"></header>
 
-<main class="container">
-    <section class="hero">
-        <h1>新闻管理与发布系统</h1>
-        <p class="muted">统一管理新闻的采编、审核、发布与展示，支持新闻分栏浏览、增加与修改。</p>
-        <div class="hero-actions">
-            <a th:if="${newsStaff}" class="btn btn-primary" th:href="@{/news/add}">新增新闻</a>
-            <a class="btn" th:href="@{/news/list}">查看全部新闻</a>
-        </div>
-    </section>
+<main class="page-main">
+    <div class="wrap">
+        <div th:replace="~{fragments :: flash}"></div>
 
-    <section class="section">
-        <div class="section-head">
-            <h2>热点新闻</h2>
-            <a class="more" th:href="@{/news/list}">更多 »</a>
-        </div>
-        <ul class="latest-list" th:if="${!#lists.isEmpty(latestNews)}">
-            <li th:each="n : ${latestNews}">
-                <span class="badge" th:text="${n.category}">栏目</span>
-                <a th:href="@{/news/{id}(id=${n.id})}" th:text="${n.title}">新闻标题</a>
-                <span class="status-badge" th:classappend="${n.status}" th:text="${n.status == 'PUBLISHED' ? '已发布' : (n.status == 'DRAFT' ? '草稿' : (n.status == 'PENDING' ? '待审核' : '已禁止'))}">状态</span>
-                <span class="date" th:text="${#temporals.format(n.createdAt, 'yyyy-MM-dd HH:mm')}">时间</span>
-            </li>
-        </ul>
-        <p class="empty" th:if="${#lists.isEmpty(latestNews)}">暂无新闻，点击“新增新闻”开始创建。</p>
-    </section>
-
-    <section class="section">
-        <div class="section-head">
-            <h2>新闻分栏</h2>
-        </div>
-        <div class="columns">
-            <div class="column-card" th:each="entry : ${categoryMap}">
-                <div class="column-head">
-                    <h3 th:text="${entry.key}">栏目</h3>
-                    <a class="more" th:href="@{/news/list(category=${entry.key})}">更多 »</a>
+        <section class="hero-grid" th:if="${!#lists.isEmpty(featuredNews)}">
+            <article class="hero-main" th:with="lead=${featuredNews[0]}">
+                <div class="hero-main-content">
+                    <div class="hero-eyebrow">
+                        <span class="hero-flag">今日头条</span>
+                        <span class="story-category" th:text="${lead.category}">时政</span>
+                        <span class="top-pill" th:if="${lead.top}">置顶</span>
+                    </div>
+                    <h1 class="hero-title">
+                        <a th:href="@{/news/{id}(id=${lead.id})}" th:text="${lead.title}">头条新闻</a>
+                    </h1>
+                    <p class="hero-summary" th:text="${lead.summary}">新闻摘要</p>
+                    <div class="hero-meta">
+                        <span th:text="${lead.author != null ? lead.author : '潮闻编辑部'}">作者</span>
+                        <span th:if="${lead.publishedAt != null}"
+                              th:text="${#temporals.format(lead.publishedAt, 'yyyy年M月d日 HH:mm')}">发布时间</span>
+                        <span th:text="${lead.views} + ' 次阅读'">阅读</span>
+                        <span th:text="${lead.commentCount} + ' 条评论'">评论</span>
+                    </div>
+                    <a class="hero-link" th:href="@{/news/{id}(id=${lead.id})}">阅读全文 <span>→</span></a>
                 </div>
-                <ul class="column-list">
-                    <li th:each="n, it : ${entry.value}" th:if="${it.index < 5}">
-                        <a th:href="@{/news/{id}(id=${n.id})}" th:text="${n.title}">标题</a>
-                    </li>
-                    <li class="empty" th:if="${#lists.isEmpty(entry.value)}">暂无新闻</li>
-                </ul>
+                <span class="hero-watermark">潮闻</span>
+            </article>
+
+            <div class="hero-side">
+                <article class="hero-side-card" th:each="n, it : ${featuredNews}" th:if="${it.index > 0}">
+                    <div class="story-meta-row">
+                        <span class="story-category" th:text="${n.category}">栏目</span>
+                        <span class="story-date" th:text="${#temporals.format(n.publishedAt, 'M月d日')}">日期</span>
+                    </div>
+                    <h2><a th:href="@{/news/{id}(id=${n.id})}" th:text="${n.title}">新闻标题</a></h2>
+                    <p th:text="${n.summary}">摘要</p>
+                    <div class="story-foot">
+                        <span th:text="${n.author != null ? n.author : '潮闻编辑部'}">作者</span>
+                        <a th:href="@{/news/{id}(id=${n.id})}">阅读 →</a>
+                    </div>
+                </article>
             </div>
+        </section>
+
+        <div class="empty-state home-empty" th:if="${#lists.isEmpty(featuredNews)}">
+            <span class="empty-kicker">尚无新闻</span>
+            <h2>新闻正在路上</h2>
+            <p>请编辑登录采编工作台创建并提交新闻，管理员审核发布后将在这里展示。</p>
         </div>
-    </section>
+
+        <div class="home-grid">
+            <div class="home-main">
+                <section class="editorial-section">
+                    <div class="section-heading">
+                        <div>
+                            <span class="section-kicker">LATEST STORIES</span>
+                            <h2>最新发布</h2>
+                        </div>
+                        <a class="section-more" th:href="@{/news/list}">查看全部 <span>→</span></a>
+                    </div>
+                    <ol class="latest-list" th:if="${!#lists.isEmpty(latestNews)}">
+                        <li th:each="n, it : ${latestNews}" th:if="${it.index < 6}">
+                            <span class="latest-rank" th:text="${#numbers.formatInteger(it.index + 1, 2)}">01</span>
+                            <div class="latest-body">
+                                <div class="story-meta-row">
+                                    <span class="story-category" th:text="${n.category}">栏目</span>
+                                    <span class="story-date"
+                                          th:text="${#temporals.format(n.publishedAt, 'M月d日 HH:mm')}">日期</span>
+                                </div>
+                                <h3><a th:href="@{/news/{id}(id=${n.id})}" th:text="${n.title}">新闻标题</a></h3>
+                                <p th:text="${n.summary}">摘要</p>
+                            </div>
+                            <a class="latest-arrow" th:href="@{/news/{id}(id=${n.id})}" aria-label="阅读新闻">↗</a>
+                        </li>
+                    </ol>
+                    <div class="empty-inline" th:if="${#lists.isEmpty(latestNews)}">暂无已发布新闻。</div>
+                </section>
+
+                <section class="editorial-section category-section">
+                    <div class="section-heading">
+                        <div>
+                            <span class="section-kicker">CHANNELS</span>
+                            <h2>新闻分栏</h2>
+                        </div>
+                        <p class="section-note">按栏目浏览校园与时代的每一个切面</p>
+                    </div>
+                    <div class="category-grid">
+                        <article class="category-card" th:each="entry, it : ${categoryNews}">
+                            <header class="category-card-head">
+                                <span class="category-number"
+                                      th:text="${#numbers.formatInteger(it.index + 1, 2)}">01</span>
+                                <div>
+                                    <h3 th:text="${entry.key}">栏目</h3>
+                                    <a th:href="@{/news/list(category=${entry.key})}">进入栏目 →</a>
+                                </div>
+                            </header>
+                            <ul class="category-news-list" th:if="${!#lists.isEmpty(entry.value)}">
+                                <li th:each="n, stat : ${entry.value}" th:if="${stat.index < 4}">
+                                    <a th:href="@{/news/{id}(id=${n.id})}" th:text="${n.title}">新闻标题</a>
+                                    <span th:text="${#temporals.format(n.publishedAt, 'MM-dd')}">日期</span>
+                                </li>
+                            </ul>
+                            <p class="category-empty" th:if="${#lists.isEmpty(entry.value)}">该栏目暂无新闻。</p>
+                        </article>
+                    </div>
+                </section>
+            </div>
+
+            <aside class="home-aside">
+                <section class="aside-card hot-card">
+                    <div class="aside-heading">
+                        <span class="section-kicker">TRENDING</span>
+                        <h3>热门搜索</h3>
+                    </div>
+                    <ol class="hot-list" th:if="${!#lists.isEmpty(hotKeywords)}">
+                        <li th:each="hot, it : ${hotKeywords}">
+                            <span class="hot-index" th:text="${it.index + 1}">1</span>
+                            <a th:href="@{/search(keyword=${hot.keyword})}" th:text="${hot.keyword}">关键词</a>
+                            <span class="hot-count" th:text="${hot.count} + ' 次'">9 次</span>
+                        </li>
+                    </ol>
+                    <p class="aside-empty" th:if="${#lists.isEmpty(hotKeywords)}">暂无搜索记录，来成为第一个搜索的人吧。</p>
+                </section>
+
+                <section class="aside-card process-card">
+                    <div class="aside-heading">
+                        <span class="section-kicker">WORKFLOW</span>
+                        <h3>从线索到发布</h3>
+                    </div>
+                    <ol class="process-list">
+                        <li>
+                            <span class="process-step">01</span>
+                            <div>
+                                <strong>采编</strong>
+                                <p>编辑创建、修改新闻并提交审核。</p>
+                            </div>
+                        </li>
+                        <li>
+                            <span class="process-step">02</span>
+                            <div>
+                                <strong>审核发布</strong>
+                                <p>管理员审核通过后，新闻进入前台展示。</p>
+                            </div>
+                        </li>
+                        <li>
+                            <span class="process-step">03</span>
+                            <div>
+                                <strong>互动与搜索</strong>
+                                <p>读者评论新闻，并通过关键词和栏目查找内容。</p>
+                            </div>
+                        </li>
+                        <li>
+                            <span class="process-step">04</span>
+                            <div>
+                                <strong>内容管控</strong>
+                                <p>对已发布新闻执行禁止或解除禁止，全程记录审计日志。</p>
+                            </div>
+                        </li>
+                    </ol>
+                </section>
+
+                <section class="aside-card quote-card">
+                    <span class="quote-mark">“</span>
+                    <p>新闻不只是信息的抵达，也是理解世界的入口。</p>
+                    <span class="quote-sign">潮闻编辑部</span>
+                </section>
+            </aside>
+        </div>
+
+        <section class="capability-band">
+            <div class="capability-item">
+                <span class="capability-index">01</span>
+                <h3>评论互动</h3>
+                <p>读者在已发布新闻下发表评论，评论数与新闻状态保持一致。</p>
+            </div>
+            <div class="capability-item">
+                <span class="capability-index">02</span>
+                <h3>多条件搜索</h3>
+                <p>支持关键词、栏目和日期区间组合检索，按相关度呈现结果。</p>
+            </div>
+            <div class="capability-item">
+                <span class="capability-index">03</span>
+                <h3>事务保障</h3>
+                <p>审核、禁止与评论计数均在同一事务中完成，保证数据一致。</p>
+            </div>
+            <div class="capability-item">
+                <span class="capability-index">04</span>
+                <h3>分层架构</h3>
+                <p>控制器、业务服务与数据访问职责清晰，便于维护和扩展。</p>
+            </div>
+        </section>
+    </div>
 </main>
 
-<div th:replace="~{fragments :: footer}"></div>
+<footer th:replace="~{fragments :: siteFooter}"></footer>
+<script th:src="@{/js/app.js}" defer></script>
 </body>
 </html>

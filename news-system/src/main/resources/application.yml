@@ -1,11 +1,65 @@
 server:
   port: 8080
+  servlet:
+    session:
+      timeout: 2h
+      cookie:
+        http-only: true
+        same-site: lax
+  error:
+    whitelabel:
+      enabled: false
+    include-message: never
+    include-stacktrace: never
 
 spring:
   application:
     name: news-system
   datasource:
-    # 默认使用 H2 内存数据库，启动即可用；切换 MySQL 时使用 mysql profile
+    # 默认使用 MySQL 8；没有安装 MySQL 时可用 --spring.profiles.active=h2 快速体验
+    url: ${DB_URL:jdbc:mysql://localhost:3306/news_db?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&createDatabaseIfNotExist=true&allowPublicKeyRetrieval=true&useSSL=false}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:123456}
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:mysql/schema-mysql.sql
+      encoding: UTF-8
+  thymeleaf:
+    cache: false
+    encoding: UTF-8
+  h2:
+    console:
+      enabled: false
+  web:
+    resources:
+      cache:
+        period: 0
+
+mybatis:
+  mapper-locations: classpath:mapper/*.xml
+  type-aliases-package: com.news.system.entity
+  configuration:
+    map-underscore-to-camel-case: true
+    default-enum-type-handler: org.apache.ibatis.type.EnumTypeHandler
+
+app:
+  seed:
+    enabled: ${APP_SEED_ENABLED:true}
+
+logging:
+  level:
+    root: info
+    com.news.system: info
+
+---
+# 本地演示：H2 内存数据库，MySQL 兼容模式
+spring:
+  config:
+    activate:
+      on-profile: h2
+  datasource:
     url: jdbc:h2:mem:newsdb;MODE=MySQL;DB_CLOSE_DELAY=-1;DATABASE_TO_LOWER=TRUE
     driver-class-name: org.h2.Driver
     username: sa
@@ -14,38 +68,12 @@ spring:
     init:
       mode: always
       schema-locations: classpath:schema.sql
-      data-locations: classpath:data.sql
       encoding: UTF-8
-  thymeleaf:
-    cache: false
-    encoding: UTF-8
   h2:
     console:
       enabled: true
       path: /h2-console
 
-mybatis:
-  configuration:
-    map-underscore-to-camel-case: true
-
 logging:
   level:
     com.news.system.mapper: debug
-
----
-# MySQL 配置：启动时加 --spring.profiles.active=mysql，并先执行 src/main/resources/mysql/schema-mysql.sql
-spring:
-  config:
-    activate:
-      on-profile: mysql
-  datasource:
-    url: jdbc:mysql://localhost:3306/news_db?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&createDatabaseIfNotExist=true
-    driver-class-name: com.mysql.cj.jdbc.Driver
-    username: root
-    password: 123456
-  sql:
-    init:
-      mode: always
-      schema-locations: classpath:mysql/schema-mysql.sql
-      data-locations: classpath:mysql/users.sql
-      encoding: UTF-8

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{admin/fragments :: head(${pageTitle})}"></head>
+<body class="admin-body">
+<div th:replace="~{admin/fragments :: sidebar('editor-form')}"></div>
+
+<div class="admin-main">
+    <header th:replace="~{admin/fragments :: topbar}"></header>
+    <main class="admin-content">
+        <div th:replace="~{admin/fragments :: flash}"></div>
+
+        <div class="admin-page-intro">
+            <div>
+                <p th:if="${editing}">正在修改已有稿件。保存后会保留当前审核状态，并写入一条修改审计记录。</p>
+                <p th:if="${!editing}">新建新闻默认保存为草稿。保存后可在预览页提交审核，等待管理员发布。</p>
+            </div>
+            <a class="btn btn-ghost btn-small" th:href="@{/editor/news}">← 返回稿件列表</a>
+        </div>
+
+        <div class="form-layout">
+            <section class="panel editor-form-panel">
+                <div class="alert alert-error" th:if="${formError}" role="alert">
+                    <span class="alert-mark">!</span>
+                    <span th:text="${formError}">保存失败</span>
+                </div>
+
+                <form th:action="${newsFormAction}" method="post" th:object="${newsForm}" class="editor-form">
+                    <input th:replace="~{admin/fragments :: csrf}">
+                    <div class="form-group">
+                        <label for="title">新闻标题 <span class="required">*</span></label>
+                        <input id="title" type="text" th:field="*{title}" minlength="4" maxlength="200"
+                               required placeholder="清晰、准确地概括新闻事实">
+                        <div class="field-error" th:if="${#fields.hasErrors('title')}" th:errors="*{title}">错误</div>
+                    </div>
+
+                    <div class="form-row-two">
+                        <div class="form-group">
+                            <label for="category">所属栏目 <span class="required">*</span></label>
+                            <select id="category" th:field="*{category}" required>
+                                <option value="">请选择栏目</option>
+                                <option th:each="c : ${categories}" th:value="${c.name}" th:text="${c.name}">栏目</option>
+                            </select>
+                            <div class="field-error" th:if="${#fields.hasErrors('category')}" th:errors="*{category}">错误</div>
+                        </div>
+                        <div class="form-group">
+                            <label for="author">作者 / 来源</label>
+                            <input id="author" type="text" th:field="*{author}" maxlength="50"
+                                   placeholder="留空则使用当前登录人姓名">
+                            <div class="field-error" th:if="${#fields.hasErrors('author')}" th:errors="*{author}">错误</div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="summary">新闻摘要</label>
+                        <textarea id="summary" rows="3" th:field="*{summary}" maxlength="500"
+                                  placeholder="用一两句话概括新闻核心信息；留空将自动截取正文前 150 个字符"></textarea>
+                        <div class="form-hint">摘要会展示在首页、列表和搜索结果中，也会参与搜索匹配。</div>
+                        <div class="field-error" th:if="${#fields.hasErrors('summary')}" th:errors="*{summary}">错误</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="content">新闻正文 <span class="required">*</span></label>
+                        <textarea id="content" rows="18" th:field="*{content}" required
+                                  placeholder="支持纯文本排版，换行会在新闻详情页保留"></textarea>
+                        <div class="form-hint">正文会参与关键词搜索，请确保事实准确、表述清晰。</div>
+                        <div class="field-error" th:if="${#fields.hasErrors('content')}" th:errors="*{content}">错误</div>
+                    </div>
+
+                    <div class="form-group checkbox-field">
+                        <label>
+                            <input type="checkbox" th:field="*{top}">
+                            <span>设为置顶新闻</span>
+                        </label>
+                        <div class="form-hint">置顶新闻会优先显示在首页和列表顶部。</div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary" th:text="${editing ? '保存修改' : '保存为草稿'}">保存</button>
+                        <a class="btn btn-ghost" th:href="@{/editor/news}">取消</a>
+                    </div>
+                </form>
+            </section>
+
+            <aside class="editor-form-aside">
+                <section class="panel" th:if="${editing and news != null}">
+                    <span class="admin-kicker">CURRENT STATUS</span>
+                    <h3>当前稿件状态</h3>
+                    <div class="current-status">
+                        <span class="status-badge" th:classappend="${news.status.name()}" th:text="${news.statusLabel}">状态</span>
+                        <p th:if="${news.status.name() == 'REJECTED'}">这篇稿件已被驳回，请根据审核意见修改后重新提交。</p>
+                        <p th:if="${news.status.name() == 'DRAFT'}">这是一篇草稿，可继续完善后提交审核。</p>
+                        <p th:if="${news.status.name() == 'PUBLISHED'}">新闻已发布，修改会直接影响前台展示内容，请谨慎操作。</p>
+                        <p th:if="${news.status.name() == 'PENDING'}">新闻正在审核中，管理员正在处理。</p>
+                        <p th:if="${news.status.name() == 'BANNED'}">新闻当前处于禁止状态，请联系管理员确认处理方式。</p>
+                    </div>
+                </section>
+                <section class="panel help-panel">
+                    <span class="admin-kicker">EDITOR CHECKLIST</span>
+                    <h3>发稿前检查</h3>
+                    <ul>
+                        <li>标题是否准确呈现核心事实</li>
+                        <li>时间、地点、人物等要素是否完整</li>
+                        <li>摘要是否能独立传达新闻信息</li>
+                        <li>栏目选择是否准确</li>
+                        <li>正文引用是否有可靠来源</li>
+                    </ul>
+                </section>
+                <section class="panel help-panel">
+                    <span class="admin-kicker">NEXT STEP</span>
+                    <h3>接下来</h3>
+                    <p>保存草稿后，在预览页点击“提交审核”进入审核队列。管理员审核通过后，新闻即发布到前台。</p>
+                </section>
+            </aside>
+        </div>
+    </main>
+</div>
+<script th:src="@{/js/app.js}" defer></script>
+</body>
+</html>
